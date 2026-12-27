@@ -6,9 +6,24 @@ const { deflateSync } = require("node:zlib");
   const browser = await chromium.launch({ channel: "chrome" });
   const page = await browser.newPage();
   for (const lang of ["id", "en"])
-    for (const plan of ["kos8", "kos6", "padel", "multi", "default"]) {
+    for (const variant of [
+      "kos8",
+      "kos6",
+      "padel",
+      "multi",
+      "billiards2",
+      "billiards3",
+      "billiards4",
+      "billiards5",
+      "billiards6",
+      "default",
+    ]) {
       const data = await page.evaluate(
-        ({ lang, plan }) => {
+        ({ lang, variant }) => {
+          const tables = variant.startsWith("billiards")
+            ? Number(variant.at(-1))
+            : 0;
+          const plan = tables ? "billiards" : variant;
           const en = lang === "en",
             generic = plan === "default";
           const c = document.createElement("canvas");
@@ -32,9 +47,12 @@ const { deflateSync } = require("node:zlib");
             kos6: en ? "6 rooms" : "Kos 6 kamar",
             padel: "Padel",
             multi: en ? "Shared court" : "Serbaguna",
+            billiards: en
+              ? `Billiards · ${tables} tables`
+              : `Biliar · ${tables} meja`,
             default: en ? "Land options" : "Pilihan lahan",
           }[plan];
-          text(title, 26, generic ? 98 : 78, 37, "white");
+          text(title, 26, generic ? 98 : 78, tables ? 30 : 37, "white");
           if (generic) text("25 × 12 m    /    300 m²", 28, 142, 18, "#cbe6ed");
           else {
             text(
@@ -53,6 +71,16 @@ const { deflateSync } = require("node:zlib");
             for (let i = 0; i < n; i++)
               rect(441 - 15 * n + 30 * i, 91, 28, 50, "#15609b");
             text(en ? "Access" : "Akses", 418, 65, 14);
+          } else if (plan === "billiards") {
+            rect(363, 48, 200, 100, "#15609b");
+            if (tables <= 4)
+              text(en ? "Waiting" : "Tunggu", 380, 103, 13, "white");
+            for (let i = 0; i < tables; i++) {
+              const x = 515 - 56 * Math.floor(i / 2),
+                y = 65 + 45 * (i % 2);
+              rect(x, y, 30, 19, "#11344a");
+              rect(x + 2, y + 2, 26, 15, "#82e6cd");
+            }
           } else {
             const padel = plan === "padel";
             rect(361, 46, 204, 104, "#15609b");
@@ -83,7 +111,13 @@ const { deflateSync } = require("node:zlib");
             );
           else
             [
-              en ? "Cost (Rp million)" : "Modal (Rp juta)",
+              plan === "billiards"
+                ? en
+                  ? "New cost (Rp million)"
+                  : "Modal baru (Rp juta)"
+                : en
+                  ? "Cost (Rp million)"
+                  : "Modal (Rp juta)",
               en ? "Annual ROI (%)" : "ROI tahunan (%)",
               en ? "Payback (years)" : "Balik modal (tahun)",
             ].forEach((s, i) => text(s, 28 + 185 * i, 215, 15));
@@ -112,12 +146,13 @@ const { deflateSync } = require("node:zlib");
           }
           return btoa(raw);
         },
-        { lang, plan },
+        { lang, variant },
       );
       const bytes = Buffer.from(data, "base64");
       writeFileSync(
-        `viz/kencong-${lang}-${plan}.` + (plan === "default" ? "png" : "bin"),
-        plan === "default" ? bytes : deflateSync(bytes),
+        `viz/kencong-${lang}-${variant}.` +
+          (variant === "default" ? "png" : "bin"),
+        variant === "default" ? bytes : deflateSync(bytes),
       );
     }
   await browser.close();
