@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Simulasi lahan Kencong: kos, padel dan lapangan serbaguna</title>
+    <meta property="og:title" content="Simulasi lahan Kencong" />
+    <meta property="og:image" content="https://ark.zainf.dev/viz/kencong-id-default.png" />
     <meta name="viz-author" content="Amp ⚡" />
     <meta name="viz-date" content="2026-12-28" />
     <style>
@@ -615,7 +617,7 @@
       }
       function syncUrl() {
         const query = url(key);
-        $("link").value = "https://ark.zainf.dev/viz/kencong.html" + query;
+        $("link").value = "https://share.zainf.dev/kencong" + query;
         $("link").hidden = true;
         $("status").textContent = "";
         for (const a of nav.children) a.href = url(a.dataset.plan);
