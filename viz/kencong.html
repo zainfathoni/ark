@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>
-      Simulasi lahan Kencong: kos, padel, biliar dan lapangan serbaguna
+      Simulasi lahan Kencong: rumah keluarga, kos, padel, biliar dan lapangan
+      serbaguna
     </title>
     <meta property="og:title" content="Simulasi lahan Kencong" />
     <meta
@@ -614,6 +615,12 @@
               <div id="relative" class="note"></div>
             </div>
             <div id="operating"></div>
+            <details id="expenses" open>
+              <summary id="fixedTotal"></summary>
+              <p class="note" id="staffNote"></p>
+              <div id="items"></div>
+              <p id="payroll" class="note"></p>
+            </details>
             <p id="costNote" class="note"></p>
             <div id="budget" class="note"></div>
           </div>
@@ -634,6 +641,12 @@
           <a id="back" href="#title"></a>
         </aside>
       </section>
+      <p>
+        <a
+          id="dashboard"
+          href="https://ark.zainf.dev/viz/kencong-market.html"
+        ></a>
+      </p>
       <details>
         <summary id="market"></summary>
         <div id="local"></div>
@@ -668,7 +681,15 @@
       const $ = (id) => document.getElementById(id),
         nav = document.querySelector("nav");
       const params = new URLSearchParams(location.search),
-        keys = ["kos8", "kos6", "padel", "multi", "billiards"];
+        keys = [
+          "kos8",
+          "kos6",
+          "padel",
+          "multi",
+          "billiards",
+          "home2",
+          "home3",
+        ];
       let en = params.get("lang") === "en",
         key =
           keys.find((k) => k === location.hash.slice(1)) ||
@@ -689,11 +710,19 @@
         padel: [150, 1, 390, 5, 5],
         multi: [50, 2, 120, 2, 5],
         billiards: [20, 3, 20, 4, 3, 13.96, 0, 4],
+        home2: [750, 85, 20, 0.2],
+        home3: [750, 85, 20, 0.2],
       };
+      const budgets = {},
+        maxima = [10000, 10000, 20000, 6, 15000, 50];
+      function fixedCost(k) {
+        const [power, clean, other, staff, pay, extra] = budgets[k];
+        return (power + clean + other + staff * pay * (1 + extra / 100)) / 1000;
+      }
       const bounds = (k) =>
-        k.startsWith("kos")
+        k.startsWith("kos") || k.startsWith("home")
           ? [
-              [200, 1500, 5],
+              [200, k.startsWith("home") ? 2500 : 1500, 5],
               [0, 100, 1],
               [0, 300, 1],
               [0, 10, 0.1],
@@ -739,6 +768,25 @@
           state[k] = defaults[k].map((d, i) =>
             valid(values[i], bounds(k)[i], d),
           );
+          const total = Math.round(state[k][3] * 1000);
+          const split = k.startsWith("home")
+            ? [50, 50, 100, 0]
+            : k.startsWith("kos")
+              ? [500, 250, 250, 0]
+              : k === "billiards"
+                ? [300, 200, 222, 1]
+                : k === "multi"
+                  ? [500, 500, 1000, 0]
+                  : [500, 500, 722, 1];
+          const base =
+            total === defaults[k][3] * 1000 ? split : [0, 0, total, 0];
+          const raw = q.get("o" + keys.indexOf(k))?.split(",");
+          budgets[k] = [...base, 3278, 0];
+          if (
+            raw?.length === 6 &&
+            raw.every((x, i) => /^\d{1,5}$/.test(x) && +x <= maxima[i])
+          )
+            budgets[k] = raw.map(Number);
         }
         buildRate = valid(q.get("build"), [1.5, 6, 0.05], 4);
         $("rate").selectedIndex = q.get("ref") === "bca" ? 1 : 0;
@@ -752,7 +800,10 @@
           build: buildRate,
           ref: $("rate").selectedIndex ? "bca" : "ori",
         });
-        for (const k of keys) q.set(k, state[k].join(","));
+        for (const k of keys) {
+          q.set(k, state[k].join(","));
+          q.set("o" + keys.indexOf(k), budgets[k].join(","));
+        }
         return "?" + q.toString().replaceAll("%2C", ",");
       }
       function syncUrl() {
@@ -823,7 +874,19 @@
       );
       function draw(n) {
         let art, note;
-        if (n) {
+        if (key.startsWith("home")) {
+          art =
+            `<rect width="500" height="240" fill="var(--land)"/><text x="250" y="42">${t("Akses bersama · parkir motor", "Shared access · motorcycle parking")}</text>` +
+            repeat(
+              n,
+              (i) =>
+                `<g transform="translate(${(500 - 140 * n) / 2 + 10 + i * 140} 80)"><rect width="120" height="120" class="room"/><path d="M0 60H120 M60 60V120 M84 0V36H120" stroke="var(--blue)" fill="none"/><text x="42" y="36">36 m²</text><text x="30" y="96">1</text><text x="90" y="96">2</text></g>`,
+            );
+          note = t(
+            `${n} paviliun 6 × 6 m. Tiap rumah: 2 kamar tidur, dapur, kamar mandi, pintu dan meter sendiri. Sisa ${300 - 36 * n} m² termasuk akses. Cek sempadan, septic tank dan drainase.`,
+            `${n} homes, 6 × 6 m each. Two bedrooms, kitchen, bathroom, private entry and separate meters. ${300 - 36 * n} m² remains including access. Verify setbacks, septic and drainage.`,
+          );
+        } else if (n) {
           const x = (500 - n * 60) / 2;
           art =
             `<rect width="500" height="115" fill="var(--land)"/><text x="250" y="44">${t("Akses · parkir · sanitasi", "Access · parking · sanitation")}</text><text x="250" y="75">${t("Sisa", "Remaining")} ${300 - 15 * n} m²</text><g transform="translate(${x} 130)">` +
@@ -895,10 +958,20 @@
       function render() {
         document.documentElement.lang = en ? "en" : "id";
         document.title = t(
-          "Simulasi lahan Kencong: kos, padel, biliar dan lapangan serbaguna",
-          "Kencong: rooms, padel, billiards and a shared court",
+          "Simulasi lahan Kencong: rumah keluarga, kos, padel, biliar dan lapangan serbaguna",
+          "Kencong: family homes, rooms, padel, billiards and a shared court",
         );
         plans = {
+          home2: [
+            t("2 rumah", "2 homes"),
+            t("2 paviliun", "2 family homes"),
+            2,
+          ],
+          home3: [
+            t("3 rumah", "3 homes"),
+            t("3 paviliun", "3 family homes"),
+            3,
+          ],
           kos8: ["Kos 8", "Kos 8 kamar", 8],
           kos6: ["Kos 6", "Kos 6 kamar", 6],
           padel: ["Padel", "Padel", 0],
@@ -915,6 +988,7 @@
           plans.multi = ["Shared court", "Shared court", 0];
         }
         const [, name, n] = plans[key],
+          home = key.startsWith("home"),
           s = state[key],
           pool = key === "billiards",
           p = key === "padel";
@@ -938,6 +1012,10 @@
             "Illustrative inputs. Local prices and demand remain unverified.",
           ),
           alternative: t("Bandingkan dengan", "Compare with"),
+          dashboard: t(
+            "Bandingkan 12 skenario pasar ↗",
+            "Compare 12 market scenarios ↗",
+          ),
           market: t("Bukti pasar di Jember", "Jember market evidence"),
           method: t("Rumus dan risiko", "Calculations and risks"),
           sources: t("Sumber", "Sources"),
@@ -970,6 +1048,20 @@
           labels.sample = t(
             "D’Grey Corner ada di Kencong. Tarif dan jam terbayar belum terverifikasi. Harga di Kaliwates bukan harga Kencong.",
             "D’Grey Corner operates in the Kencong area. Paid hours and local prices remain unverified. Kaliwates prices are only a reference.",
+          );
+        }
+        if (home) {
+          labels.local = t(
+            "Kaliwates Rp10 jt dan Patrang Rp19 jt/tahun untuk 40 m². Harga iklan di kota, bukan transaksi Kencong.",
+            "Kaliwates Rp10m and Patrang Rp19m/year for 40 m². City asking rents, not Kencong leases.",
+          );
+          labels.sample = t(
+            "Pekerjaan, pernikahan dan sekolah dapat memicu pindah sepanjang tahun. Cek harga sewa aktual dan lama unit kosong di luar musim kampus.",
+            "Jobs, marriage and school can prompt moves year-round. Check signed rents and vacancy periods outside campus intake.",
+          );
+          labels.risks = t(
+            "Laba rata-rata per bulan setelah PPh final 10% dari sewa bruto dan cadangan perbaikan 8%. Sewa tahunan dapat dibayar di muka. Belum termasuk bunga atau nilai jual.",
+            "Monthly averages deduct 10% final tax on gross rent and an 8% repair reserve. Annual rent may arrive upfront. Excludes financing and resale.",
           );
         }
         for (const [id, text] of Object.entries(labels))
@@ -1047,7 +1139,9 @@
         add(
           0,
           n
-            ? t("Sewa per kamar/bulan", "Monthly rent per room")
+            ? home
+              ? t("Sewa per rumah/bulan", "Monthly rent per home")
+              : t("Sewa per kamar/bulan", "Monthly rent per room")
             : pool
               ? t("Tarif per meja/jam", "Price per table-hour")
               : t("Tarif rata-rata per jam", "Average hourly price"),
@@ -1087,7 +1181,42 @@
           jt,
         );
         if (pool) add(6, t("Atap dan dinding baru", "New roof and walls"), jt);
-        add(3, t("Biaya tetap/bulan", "Monthly fixed costs"), jt);
+        $("items").replaceChildren();
+        $("staffNote").textContent = t(
+          "Contoh rincian, bukan tagihan. Staf 0 = kelola sendiri tanpa upah. Acuan UMK Jember 2027 dibulatkan ke atas. Isi THR dan iuran sesuai kebutuhan.",
+          "Illustrative split. Zero staff means unpaid owner management. Pay starts at the rounded-up 2027 Jember wage reference. Add holiday pay and contributions as needed.",
+        );
+        const names = t(
+          [
+            "Listrik & air bersama",
+            "Kebersihan",
+            "Internet, administrasi & lainnya",
+            "Staf dibayar",
+            "Gaji per orang",
+            "THR & iuran",
+          ],
+          [
+            "Shared power & water",
+            "Cleaning",
+            "Internet, admin & other",
+            "Paid staff",
+            "Pay per person",
+            "Holiday pay & benefits",
+          ],
+        );
+        names.forEach((name, i) =>
+          slider(
+            "items",
+            "o" + i,
+            name,
+            0,
+            maxima[i],
+            1,
+            budgets[key][i],
+            i === 3 ? String : i === 5 ? pc : (x) => "Rp" + fmt(x * 1000, 0),
+            (x) => (budgets[key][i] = x),
+          ),
+        );
         if (!n)
           add(
             4,
@@ -1127,10 +1256,25 @@
             'Include removal, floor leveling, delivery, installation, lighting and downtime in conversion work. Fixed costs cover staff and overhead. Hourly costs cover power and wear. Reference: <a href="https://fixpalembang.com/billiard-jember">Kaliwates Rp35k/hour</a>.',
           );
         }
+        if (home) {
+          $("costs").textContent = t(
+            "Penyewa membayar utilitas sendiri. Masukkan izin, sambungan, drainase dan sanitasi sebagai tambahan proyek.",
+            "Tenants pay their utilities. Include permits, connections, drains and sanitation in project extras.",
+          );
+          $("costNote").hidden = false;
+          $("costNote").innerHTML =
+            `<a href="https://www.pajak.go.id/id/peraturan/09lJ2gzlqL-34-tahun-2017">PP 34/2017 · 10%</a> · <a href="https://99.co/id/properti/rumah-disewa-10jt-kaliwates-cp-1015037876">Kaliwates</a> · <a href="https://99.co/id/properti/rumah-disewa-19jt-patrang-cp-1010488615">Patrang</a>`;
+        }
+        $("dashboard").href =
+          "https://ark.zainf.dev/viz/kencong-market.html?lang=" +
+          (en ? "en" : "id");
+        if (home)
+          $("costNote").innerHTML +=
+            `<br><a href="https://kontraktorhandal.id/kontraktor-kencong-jember">Kencong</a>${t(": mulai Rp1,5 jt/m². Belum ada RAB untuk 36 m². Rp2 jt hanya untuk uji. Acuan standar RIM Jember Rp3,5–4,5 jt/m².", ": advertised from Rp1.5m/m². No quote for 36 m². Rp2m is a test. RIM Jember lists Rp3.5–4.5m/m² for standard homes.")}`;
         groups = [
           [
             n
-              ? t("Bangun per m² · kedua kos", "Build per m² · both layouts")
+              ? t("Bangun per m² · kos & rumah", "Build per m² · rooms & homes")
               : pool
                 ? t(
                     "Alih fungsi di luar meja dan atap",
@@ -1138,26 +1282,34 @@
                   )
                 : t("Modal lapangan", "Court investment"),
             n
-              ? [3.5, 4, 4.5]
+              ? home
+                ? [1.5, 2, 4]
+                : [3.5, 4, 4.5]
               : p
                 ? [315, 390, 600]
                 : pool
                   ? [10, 20, 50]
                   : [90, 120, 180],
             n ? "build" : "s2",
-            t(
-              ["Hemat", "Standar", "Premium"],
-              ["Economy", "Standard", "Premium"],
-            ),
+            home
+              ? t(["Iklan", "Uji", "Acuan"], ["Ad", "Test", "Base"])
+              : t(
+                  ["Hemat", "Standar", "Premium"],
+                  ["Economy", "Standard", "Premium"],
+                ),
           ],
           [
             n
-              ? t("Sewa per kamar/bulan", "Monthly rent per room")
+              ? home
+                ? t("Sewa per rumah/bulan", "Monthly rent per home")
+                : t("Sewa per kamar/bulan", "Monthly rent per room")
               : pool
                 ? t("Tarif per meja/jam", "Price per table-hour")
                 : t("Tarif per jam", "Hourly price"),
             n
-              ? [350, 500, 700]
+              ? home
+                ? [500, 750, 1000]
+                : [350, 500, 700]
               : p
                 ? [100, 150, 200]
                 : pool
@@ -1196,18 +1348,24 @@
         calc();
       }
       function calc() {
-        const [price, use, initial, f, v, table, roof, count = 1] = state[key],
+        const [price, use, initial, , v, table, roof, count = 1] = state[key],
+          f = fixedCost(key),
+          home = key.startsWith("home"),
           pool = key === "billiards",
           n = plans[key][2],
           r = +$("rate").value,
           k =
             initial +
-            (pool ? count * table + roof : n * (15 * buildRate * 1.1 + 4)),
+            (pool
+              ? count * table + roof
+              : home
+                ? n * 36 * buildRate * 1.1
+                : n * (15 * buildRate * 1.1 + 4)),
           hours = 26 * use * 12 * count,
           revenue = n
             ? (12 * n * price * use) / 100000
             : (hours * price) / 1000,
-          variable = n ? revenue * 0.08 : (hours * v) / 1000,
+          variable = n ? revenue * (home ? 0.18 : 0.08) : (hours * v) / 1000,
           costs = 12 * f + variable,
           cash = Math.round((revenue - costs) * 1e6) / 1e6,
           diff = cash - k * r,
@@ -1244,19 +1402,38 @@
               "Modal lapangan adalah asumsi, bukan penawaran Kencong.",
               "Court costs are scenarios, not Kencong quotes.",
             );
+        if (home)
+          $("budget").textContent =
+            `${n * 36} m² × ${jt(buildRate)} + 10% + ${jt(initial)} ${t("tambahan · tanpa perabot", "extras · unfurnished")}.`;
         const ref = r === 0.024 ? t("deposito BCA", "BCA deposit") : "ORI",
           equal = Math.abs(diff) < 0.005;
         $("title").textContent =
           plans[key][1] + t(" · Proyeksi bulanan", " · Monthly forecast");
         const monthly = (amount) =>
           (amount < 0 ? "−Rp" : "Rp") + fmt((Math.abs(amount) * 1e6) / 12, 0);
+        const [, , , staff, pay, extra] = budgets[key];
+        $("fixedTotal").textContent =
+          t("Biaya tetap/bulan · ", "Fixed costs/month · ") + monthly(12 * f);
+        $("payroll").textContent =
+          t("Total gaji & iuran: ", "Total payroll: ") +
+          monthly((12 * staff * pay * (1 + extra / 100)) / 1000);
         const margin = revenue
           ? fmt((100 * cash) / revenue) + "%"
           : t("Tanpa omzet", "No revenue");
         $("summary").innerHTML = [
           [t("Omzet", "Revenue"), revenue],
-          [t("Biaya operasional", "Operating costs"), costs],
-          [t("Laba sebelum pajak", "Pre-tax cash profit"), cash],
+          [
+            home
+              ? t("Biaya + PPh", "Costs + tax")
+              : t("Biaya operasional", "Operating costs"),
+            costs,
+          ],
+          [
+            home
+              ? t("Laba setelah PPh", "After-tax profit")
+              : t("Laba sebelum pajak", "Pre-tax cash profit"),
+            cash,
+          ],
           [t("Margin laba", "Profit margin"), margin],
         ]
           .map(
@@ -1265,11 +1442,14 @@
           )
           .join("");
         const volume = n
-          ? `${n} ${t("kamar", "rooms")} × ${pc(use)} × ${rb(price)}`
+          ? `${n} ${home ? t("rumah", "homes") : t("kamar", "rooms")} × ${pc(use)} × ${rb(price)}`
           : (pool ? t(`${count} meja × `, `${count} tables × `) : "") +
             `${fmt(use)} ${t("jam", "h")} × 26 ${t("hari", "days")} × ${rb(price)}`;
         const driver = n
-          ? t("cadangan perbaikan 8%", "8% repair reserve")
+          ? t("cadangan perbaikan 8%", "8% repair reserve") +
+            (home
+              ? ` ${monthly(revenue * 0.08)} + ${t("PPh", "tax")} 10% ${monthly(revenue * 0.1)}`
+              : "")
           : `${fmt(hours / 12)} ${t("jam", "h")} × ${rb(v)}`;
         $("basis").innerHTML =
           `<b>${t("Omzet/bulan", "Monthly revenue")}:</b> ${volume}.<br><b>${t("Biaya/bulan", "Monthly costs")}:</b> ${monthly(12 * f)} ${t("tetap", "fixed")} + ${monthly(variable)} (${driver}).`;
@@ -1296,7 +1476,8 @@
           `<span>${t("Modal awal", "Investment")} <b>${jt(k)}</b></span><span>${t("ROI tahunan", "Annual ROI")} <b>${fmt((cash / k) * 100)}%</b></span><span>${t("Balik modal", "Payback")} <b>${cash > 0 ? fmt(k / cash, 1) + t(" tahun", " years") : t("Tidak tercapai", "None")}</b></span>`;
         $("switchCost").hidden = !pool;
         if (pool) {
-          const [rate, bookedHours, , fixed, hourly] = state.padel;
+          const [rate, bookedHours, , , hourly] = state.padel,
+            fixed = fixedCost("padel");
           const padelCash =
             12 * ((26 * bookedHours * (rate - hourly)) / 1000 - fixed);
           const delta = Math.round((cash - padelCash) * 1e6) / 1e6;
@@ -1325,7 +1506,23 @@
             `<p class="note">${breakdown} ${roof === 0 ? t("<b>Rp0 untuk atap hanya jika ruangan sudah terlindung.</b>", "<b>Zero roof cost assumes a weatherproof space.</b>") : ""}</p><b>${t("Selisih laba/bulan dibanding padel", "Monthly change vs padel")}: ${delta > 0 ? "+" : ""}${monthly(delta)}</b><div class="note">${t("Laba padel", "Padel profit")}: ${monthly(padelCash)}. ${decision}</div>`;
         }
         let msg;
-        if (n) {
+        if (home) {
+          const rent = use
+            ? rb(Math.ceil((need * 100) / (n * 0.82 * use)))
+            : null;
+          const vacant = monthly(12 * (((n - 1) * price * 0.82) / 1000 - f));
+          msg =
+            (rent
+              ? t(
+                  `${rent}/rumah/bulan pada hunian ${pc(use)}.`,
+                  `${rent}/home/month at ${pc(use)} occupancy.`,
+                )
+              : t("Tanpa penyewa.", "No tenants.")) +
+            t(
+              ` Sewa per rumah: ${jt(price * 0.012)}/tahun. Jika satu kosong dan sisanya penuh, laba ${vacant}/bulan.`,
+              ` Rent per home: ${jt(price * 0.012)}/year. With one vacant and the rest full, profit is ${vacant}/month.`,
+            );
+        } else if (n) {
           const occ = pc(Math.ceil((need * 1000) / (n * 0.92 * price)) / 10),
             rent = use ? rb(Math.ceil((need * 100) / (n * 0.92 * use))) : null;
           msg =

@@ -3,7 +3,8 @@ import { deflateSync, inflateSync } from "node:zlib";
 
 const ark = "https://ark.zainf.dev/viz/kencong";
 const host = "https://share.zainf.dev/kencong";
-const plans = ["kos8", "kos6", "padel", "multi", "billiards"];
+const plans = ["kos8", "kos6", "padel", "multi", "billiards", "home2", "home3"];
+const budgets = plans.map((_, i) => "o" + i);
 
 function scenario(q) {
   const plan = q.get("plan"),
@@ -18,35 +19,41 @@ function scenario(q) {
   )
     return;
   for (const name of plans) {
-    if (name === "billiards" && plan !== name && !q.has(name)) continue;
+    if (
+      (name === "billiards" || name.startsWith("home")) &&
+      plan !== name &&
+      !q.has(name)
+    )
+      continue;
     const raw = q.get(name) || "";
     if (!/^\d+(?:,\d+(?:\.\d{1,2})?){3,7}$/.test(raw)) return;
     if (name === "billiards" && raw.split(",").length < 7) return;
-    const limits = name.startsWith("kos")
-      ? [
-          [200, 1500, 5],
-          [0, 100, 1],
-          [0, 300, 1],
-          [0, 10, 0.1],
-        ]
-      : name === "billiards"
+    const limits =
+      name.startsWith("kos") || name.startsWith("home")
         ? [
-            [10, 60, 1],
-            [0, 10, 0.25],
+            [200, name.startsWith("home") ? 2500 : 1500, 5],
+            [0, 100, 1],
             [0, 300, 1],
-            [0, 20, 0.1],
-            [0, 50, 0.1],
-            [5, 50, 0.01],
-            [0, 600, 1],
-            [2, 6, 1],
-          ]
-        : [
-            [name === "padel" ? 50 : 20, name === "padel" ? 300 : 150, 5],
-            [0, 10, 0.25],
-            [25, 1200, 0.25],
             [0, 10, 0.1],
-            [0, 50, 0.1],
-          ];
+          ]
+        : name === "billiards"
+          ? [
+              [10, 60, 1],
+              [0, 10, 0.25],
+              [0, 300, 1],
+              [0, 20, 0.1],
+              [0, 50, 0.1],
+              [5, 50, 0.01],
+              [0, 600, 1],
+              [2, 6, 1],
+            ]
+          : [
+              [name === "padel" ? 50 : 20, name === "padel" ? 300 : 150, 5],
+              [0, 10, 0.25],
+              [25, 1200, 0.25],
+              [0, 10, 0.1],
+              [0, 50, 0.1],
+            ];
     if (
       raw.split(",").length > limits.length ||
       raw.split(",").some((x, i) => {
@@ -68,13 +75,38 @@ function scenario(q) {
     roof,
     count = 4,
   ] = q.get(plan).split(",").map(Number);
-  const n = plan === "kos8" ? 8 : plan === "kos6" ? 6 : 0;
+  let fixed = f;
+  for (const [i, key] of budgets.entries()) {
+    if (!q.has(key)) continue;
+    const raw = q.get(key);
+    if (!/^\d{1,5}(,\d{1,5}){5}$/.test(raw)) return;
+    const values = raw.split(",").map(Number);
+    if (values.some((v, j) => v > [10000, 10000, 20000, 6, 15000, 50][j]))
+      return;
+    const [power, clean, other, staff, pay, extra] = values;
+    if (plans[i] === plan)
+      fixed = (power + clean + other + staff * pay * (1 + extra / 100)) / 1000;
+  }
+  const home = plan.startsWith("home");
+  const n = home
+    ? Number(plan.at(-1))
+    : plan === "kos8"
+      ? 8
+      : plan === "kos6"
+        ? 6
+        : 0;
   const pool = plan === "billiards";
   const k =
-    initial + (pool ? count * table + roof : n * (15 * build * 1.1 + 4));
+    initial +
+    (pool
+      ? count * table + roof
+      : home
+        ? n * 36 * build * 1.1
+        : n * (15 * build * 1.1 + 4));
   const hours = 26 * use * 12 * (pool ? count : 1);
   const revenue = n ? (12 * n * price * use) / 100000 : (hours * price) / 1000;
-  const costs = 12 * f + (n ? revenue * 0.08 : (hours * v) / 1000);
+  const costs =
+    12 * fixed + (n ? revenue * (home ? 0.18 : 0.08) : (hours * v) / 1000);
   const cash = Math.round((revenue - costs) * 1e6) / 1e6;
   const en = lang === "en";
   const fmt = (x, d = 2) =>
@@ -96,6 +128,8 @@ function scenario(q) {
     "Padel",
     "Lapangan serbaguna",
     `Padel → Biliar · ${count} meja`,
+    "2 paviliun",
+    "3 paviliun",
   ];
   const label = (
     en
@@ -105,11 +139,13 @@ function scenario(q) {
           "Padel",
           "Shared court",
           `Padel → Billiards · ${count} tables`,
+          "2 family homes",
+          "3 family homes",
         ]
       : title
   )[plans.indexOf(plan)];
   const query = new URLSearchParams(
-    ["v", "lang", "plan", "build", "ref", ...plans]
+    ["v", "lang", "plan", "build", "ref", ...plans, ...budgets]
       .filter((k) => q.has(k))
       .map((k) => [k, q.get(k)]),
   )

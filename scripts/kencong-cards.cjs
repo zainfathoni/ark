@@ -9,6 +9,8 @@ const { deflateSync } = require("node:zlib");
     for (const variant of [
       "kos8",
       "kos6",
+      "home2",
+      "home3",
       "padel",
       "multi",
       "billiards2",
@@ -45,6 +47,8 @@ const { deflateSync } = require("node:zlib");
           const title = {
             kos8: en ? "8 rooms" : "Kos 8 kamar",
             kos6: en ? "6 rooms" : "Kos 6 kamar",
+            home2: en ? "2 homes" : "2 paviliun",
+            home3: en ? "3 homes" : "3 paviliun",
             padel: "Padel",
             multi: en ? "Shared court" : "Serbaguna",
             billiards: en
@@ -56,7 +60,13 @@ const { deflateSync } = require("node:zlib");
           if (generic) text("25 × 12 m    /    300 m²", 28, 142, 18, "#cbe6ed");
           else {
             text(
-              en ? "Monthly pre-tax profit" : "Laba bulanan sebelum pajak",
+              plan.startsWith("home")
+                ? en
+                  ? "Monthly after-tax profit"
+                  : "Laba bulanan setelah PPh"
+                : en
+                  ? "Monthly pre-tax profit"
+                  : "Laba bulanan sebelum pajak",
               28,
               106,
               16,
@@ -71,6 +81,14 @@ const { deflateSync } = require("node:zlib");
             for (let i = 0; i < n; i++)
               rect(441 - 15 * n + 30 * i, 91, 28, 50, "#15609b");
             text(en ? "Access" : "Akses", 418, 65, 14);
+          } else if (plan.startsWith("home")) {
+            const n = Number(plan.at(-1));
+            text(en ? "Access" : "Akses", 418, 55, 14);
+            for (let i = 0; i < n; i++) {
+              const x = 445 - 35 * n + i * 70;
+              rect(x, 70, 60, 60, "#15609b");
+              text("36 m²", x + 9, 105, 14, "white");
+            }
           } else if (plan === "billiards") {
             rect(363, 48, 200, 100, "#15609b");
             if (tables <= 4)

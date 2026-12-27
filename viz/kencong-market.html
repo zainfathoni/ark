@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta name="viz-author" content="Amp ⚡" />
+    <meta name="viz-date" content="2026-12-28" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kencong · Pasar / Market</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f5ef;
+        color: #142f32;
+        font:
+          15px/1.47 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 900px;
+        margin: auto;
+        padding: 18px;
+      }
+      header,
+      .line {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      header {
+        font-size: 12px;
+        letter-spacing: 1.5px;
+        font-weight: 750;
+      }
+      button,
+      input[type="number"],
+      select {
+        font: inherit;
+        color: inherit;
+        background: white;
+        border: 1px solid #b9c8c3;
+        border-radius: 8px;
+        padding: 9px;
+        min-height: 44px;
+        max-width: 100%;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: #144b48;
+        color: white;
+        border-color: #144b48;
+      }
+      h1 {
+        font:
+          normal clamp(30px, 5vw, 46px)/1.07 Georgia,
+          serif;
+        margin: 20px 0 10px;
+        letter-spacing: -0.8px;
+      }
+      h2 {
+        font-size: 19px;
+        line-height: 1.24;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 7px 0 14px;
+      }
+      small,
+      .sub,
+      figcaption {
+        display: block;
+        font-size: 13px;
+        color: #475f60;
+      }
+      section {
+        background: white;
+        padding: 18px;
+        border-radius: 14px;
+        margin: 14px 0;
+        border: 1px solid #dfe6df;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        margin: 14px 0 10px;
+      }
+      nav button {
+        flex: 1;
+        font-weight: 650;
+      }
+      .costs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 12px;
+        margin: 0 0 10px;
+        border: none;
+        padding: 0;
+        min-width: 0;
+      }
+      .costs legend {
+        margin-bottom: 8px;
+      }
+      .costs input {
+        width: 100%;
+        margin-top: 4px;
+        font-size: 1rem;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      select {
+        display: block;
+        width: 100%;
+        margin-top: 5px;
+      }
+      figure {
+        margin: 0;
+      }
+      .row {
+        padding: 10px 0;
+        border-bottom: 1px solid #e6ebe8;
+      }
+      .row:last-child {
+        border: none;
+      }
+      .bar {
+        height: 9px;
+        background: #eef2ee;
+        position: relative;
+        margin: 7px 0;
+      }
+      .bar:before {
+        content: "";
+        position: absolute;
+        left: var(--origin);
+        height: 15px;
+        top: -3px;
+        border-left: 1px solid #344e52;
+      }
+      .bar i {
+        display: block;
+        position: absolute;
+        height: 100%;
+        background: #138171;
+      }
+      .loss {
+        color: #aa4225;
+      }
+      .bar i.loss {
+        background: #c85836;
+      }
+      strong {
+        color: #076c5c;
+      }
+      a {
+        color: #006d65;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      td,
+      th {
+        padding: 9px 3px;
+        text-align: right;
+        border-bottom: 1px solid #dde4df;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      th {
+        font-size: 12px;
+      }
+      summary {
+        font-weight: 650;
+        cursor: pointer;
+        padding: 12px 0;
+      }
+      details {
+        border-top: 1px solid #dde4df;
+      }
+      aside {
+        background: #e6f1e9;
+        padding: 13px;
+        border-radius: 9px;
+        margin: 12px 0;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .tiles b {
+        font: 30px Georgia;
+        display: block;
+      }
+      input[type="checkbox"] {
+        accent-color: #08685d;
+        width: 18px;
+        height: 18px;
+        vertical-align: middle;
+      }
+      .check {
+        padding: 10px 0;
+      }
+      .num {
+        white-space: nowrap;
+      }
+      @media (max-width: 550px) {
+        main {
+          padding: 12px;
+        }
+        section {
+          padding: 13px;
+        }
+        td,
+        th {
+          font-size: 12px;
+        }
+        nav button {
+          font-size: 13px;
+          padding: 5px;
+        }
+        .line {
+          font-size: 14px;
+        }
+        small,
+        .sub,
+        figcaption {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        KENCONG / JEMBER · 12.2026 <button id="lang">English</button>
+      </header>
+      <h1 id="headline"></h1>
+      <p id="intro"></p>
+      <section>
+        <h2 id="assume"></h2>
+        <nav id="choices"></nav>
+        <label for="mode" id="basis"></label>
+        <select id="mode"></select>
+        <label for="homeRate" id="homeLabel"></label>
+        <select id="homeRate"></select>
+        <small id="homeSource"></small>
+        <label class="check"
+          ><input type="checkbox" id="roof" />
+          <span id="rooflabel"></span></label
+        ><small id="fine"></small>
+      </section>
+      <section>
+        <h2 id="cash"></h2>
+        <figure>
+          <figcaption id="units"></figcaption>
+          <div id="bars"></div>
+        </figure>
+        <aside id="change" aria-live="polite"></aside>
+        <details>
+          <summary id="numbers"></summary>
+          <table>
+            <thead id="th"></thead>
+            <tbody id="ledger"></tbody>
+          </table>
+        </details>
+      </section>
+      <section>
+        <h2 id="target"></h2>
+        <p class="sub" id="legend"></p>
+        <table>
+          <thead id="headers"></thead>
+          <tbody id="targets"></tbody>
+        </table>
+        <p id="note" class="sub"></p>
+      </section>
+      <section id="facts"></section>
+      <section id="methods"></section>
+      <a href="https://ark.zainf.dev/viz/kencong.html" id="ark"></a>
+    </main>
+    <script>
+      const $ = (x) => document.getElementById(x);
+      let en = new URLSearchParams(location.search).get("lang") === "en",
+        level = 1;
+      const t = (a, b) => (en ? b : a),
+        fmt = (x, d = 2) =>
+          x.toLocaleString(en ? "en-US" : "id-ID", {
+            maximumFractionDigits: d,
+          }),
+        money = (x) => (x < 0 ? "−" : "") + "Rp" + fmt(Math.abs(x) * 1e6, 0),
+        m = (x) => fmt(x, 3),
+        link = (url, label) => `<a href="${url}">${label}</a>`,
+        row = (a) =>
+          `<tr>${a.map((v, i) => (i ? `<td>${v}</td>` : `<th scope="row">${v}</th>`)).join("")}</tr>`,
+        head = (a) => `<tr>${a.map((v) => `<th>${v}</th>`).join("")}</tr>`;
+      function words() {
+        document.documentElement.lang = en ? "en" : "id";
+        $("lang").textContent = t("English", "Indonesia");
+        $("headline").textContent = t(
+          "Berapa banyak pelanggan yang dibutuhkan?",
+          "How much demand would cover the cost?",
+        );
+        $("intro").textContent = t(
+          "Tunda pembangunan kos. Dengan biaya awal, sewa Rp500 rb dan semua kamar terisi, imbal hasil 6 kamar 5,03% dan 8 kamar 5,74%, di bawah ORI 6,21%. Tarif kos dan rumah keluarga setempat belum terkonfirmasi.",
+          "Keep kos construction on hold. At default costs, Rp500k rent and full occupancy, six rooms yield 5.03% and eight yield 5.74%. Both fall short of ORI at 6.21%. Local room and family home rents remain unconfirmed.",
+        );
+        $("assume").textContent = t("Uji permintaan", "Test demand");
+        $("choices").innerHTML = t(
+          ["Sepi", "Acuan", "Ramai"],
+          ["Low", "Reference", "High"],
+        )
+          .map(
+            (s, i) =>
+              `<button type="button" aria-pressed="${i === level}" value="${i}">${s}</button>`,
+          )
+          .join("");
+        $("basis").textContent = t(
+          "Jika kapasitas bertambah",
+          "When capacity increases",
+        );
+        const old = $("mode").selectedIndex;
+        $("mode").innerHTML = t(
+          ["Jumlah pelanggan tetap", "Permintaan ikut naik"],
+          ["Same total demand", "Demand grows with capacity"],
+        )
+          .map((v) => `<option>${v}</option>`)
+          .join("");
+        $("mode").selectedIndex = Math.max(0, old);
+        $("homeLabel").textContent = t(
+          "Paviliun · biaya bangun per m²",
+          "Family homes · build cost per m²",
+        );
+        const rate = $("homeRate").value || "4";
+        $("homeRate").innerHTML = [1.5, 2, 2.5, 3.5, 4, 4.5]
+          .map(
+            (v, i) =>
+              `<option value="${v}">Rp${fmt(v)} ${t("jt", "million")} · ${t(["Iklan", "Uji", "Uji", "Batas bawah RIM", "Acuan", "Batas atas standar"], ["Advertised", "Test", "Test", "RIM low", "Reference", "Standard high"])[i]}</option>`,
+          )
+          .join("");
+        $("homeRate").value = rate;
+        $("homeSource").innerHTML =
+          link(
+            "https://kontraktorhandal.id/kontraktor-kencong-jember",
+            "Kencong",
+          ) +
+          t(
+            ": mulai Rp1,5 jt, belum ada RAB. ",
+            ": from Rp1.5m, no itemized quote. ",
+          ) +
+          link(
+            "https://rimindonesia.com/blog/panduan-bangun-rumah-jember",
+            "RIM Jember",
+          ) +
+          t(": standar Rp3,5–4,5 jt.", ": standard Rp3.5–4.5m.");
+        $("ark").href =
+          "https://ark.zainf.dev/viz/kencong.html?lang=" + (en ? "en" : "id");
+        $("rooflabel").textContent = t(
+          "Biliar: tambah Rp100 jt untuk atap/dinding",
+          "Billiards: add Rp100m for roof/walls",
+        );
+        $("fine").innerHTML =
+          t(
+            "Buka biaya tetap di tiap baris untuk mengubah rincian contoh. Gaji per orang dibulatkan ke atas dari ",
+            "Open fixed costs in each row to edit the illustrative split. Pay per person is rounded up from the ",
+          ) +
+          link(
+            "https://disnaker.gresikkab.go.id/disnaker2023/wp-content/uploads/2026/11/Kepgub-Jatim-tentang-UMK-2027.pdf",
+            "UMK Jember 2027",
+          ) +
+          t(
+            ". Tunjangan dihitung dari gaji. Biaya atap hanya contoh.",
+            ". Allowances are a percentage of pay. Roof cost is illustrative.",
+          );
+        $("cash").textContent = t(
+          "Laba bulanan · hanya rumah dikenai pajak dalam simulasi",
+          "Monthly profit · only family homes include tax",
+        );
+        $("numbers").textContent = t(
+          "Omzet, biaya dan laba · juta Rp/bulan",
+          "Revenue, costs and profit · Rp million/month",
+        );
+        $("th").innerHTML = head(
+          t(
+            ["Usaha", "Omzet", "Biaya", "Laba"],
+            ["Business", "Sales", "Costs", "Profit"],
+          ),
+        );
+        $("target").textContent = t(
+          "Permintaan minimum per bulan",
+          "Minimum monthly demand",
+        );
+        $("legend").textContent = t(
+          "Hunian: rata-rata kamar atau rumah yang dibayar. Olahraga: jam terbayar di seluruh lapangan atau meja. Kolom terakhir mencakup biaya operasi dan imbal hasil 6,21% per tahun.",
+          "Housing: average paid rooms or homes. Sports: total paid court or table-hours. The last column covers operations plus a 6.21% annual return.",
+        );
+        $("headers").innerHTML = head(
+          t(
+            ["Usaha", "Skenario", "Impas", "Setara ORI"],
+            ["Business", "Scenario", "Break-even", "Match ORI"],
+          ),
+        );
+        $("note").textContent = t(
+          "Target dibulatkan ke atas. >100% = tidak mungkin pada tarif ini. ORI memakai kupon bersih historis. Hanya rumah memperhitungkan PPh final.",
+          "Targets round up. >100% means impossible at this price. ORI uses a historical net coupon. Only family homes include final income tax.",
+        );
+        $("ark").textContent = t(
+          "Atur tarif dan biaya di simulator Ark ↗",
+          "Edit prices and costs in the Ark simulator ↗",
+        );
+        render(true);
+      }
+      function render(translate = false) {
+        const scale = $("mode").selectedIndex,
+          roof = $("roof").checked ? 100 : 0,
+          q = [0.65, 0.85, 0.95][level],
+          hours = [2, 3, 4][level],
+          data = [];
+        const labels = t(
+          [
+            "Utilitas",
+            "Kebersihan",
+            "Admin/lainnya",
+            "Jumlah staf",
+            "Gaji/orang",
+            "Tunjangan %",
+          ],
+          [
+            "Utilities",
+            "Cleaning",
+            "Admin/other",
+            "Headcount",
+            "Pay/person",
+            "Allowance %",
+          ],
+        );
+        function add(name, k, price, v, split, qty, rooms = 0, tables = 0) {
+          const i = data.length;
+          if (!$("bars").children[i]) {
+            const fields = [...split, 3278, 0]
+              .map((value, j) => {
+                const id = `cost-${i}-${j}`;
+                return `<div><label for="${id}"></label><input id="${id}" type="number" min="0" step="${j === 3 ? 1 : "any"}" inputmode="${j === 3 ? "numeric" : "decimal"}" value="${value}" required></div>`;
+              })
+              .join("");
+            $("bars").insertAdjacentHTML(
+              "beforeend",
+              `<div class="row"><div></div><details><summary></summary><fieldset class="costs"><legend></legend>${fields}</fieldset></details></div>`,
+            );
+          }
+          const card = $("bars").children[i];
+          if (translate) {
+            card.querySelector("legend").textContent =
+              name + t(" · ribu Rp/bulan", " · Rp thousands/month");
+            card
+              .querySelectorAll("label")
+              .forEach((label, j) => (label.textContent = labels[j]));
+          }
+          const [utilities, cleaning, other, count, pay, allowance] =
+            Array.from(card.querySelectorAll("input"), (input) => +input.value);
+          const fixed =
+              (utilities +
+                cleaning +
+                other +
+                count * pay * (1 + allowance / 100)) /
+              1000,
+            sales = qty * price,
+            cost = fixed + qty * v,
+            profit = sales - cost;
+          card.querySelector("summary").textContent =
+            t("Biaya tetap · ", "Fixed costs · ") + money(fixed);
+          data.push({
+            name,
+            tables,
+            k,
+            qty,
+            sales,
+            cost,
+            profit,
+            rooms,
+            be: fixed / (price - v),
+            goal: (fixed + (k * 0.0621) / 12) / (price - v),
+          });
+        }
+        for (const n of [6, 8])
+          add(
+            "Kos " + n,
+            70 * n,
+            0.5,
+            0.04,
+            [500, 250, 250, 0],
+            (scale ? n : 6) * q,
+            n,
+          );
+        add(
+          "Padel · 390",
+          390,
+          0.15,
+          0.005,
+          [500, 500, 722, 1],
+          26 * [0.5, 1, 2][level],
+        );
+        add(
+          "Padel · 60*",
+          60,
+          0.05,
+          0.005,
+          [300, 300, 400, 0],
+          26 * [1, 2, 3][level],
+        );
+        add(
+          t("Serbaguna", "Shared court"),
+          120,
+          0.05,
+          0.005,
+          [500, 500, 1000, 0],
+          26 * [1, 2, 4][level],
+        );
+        for (let n = 2; n <= 6; n++)
+          add(
+            t("Biliar ", "Billiards ") + n,
+            20 + n * 13.96 + roof,
+            0.02,
+            0.003,
+            [300, 200, 222, 1],
+            26 * hours * (scale ? n : 4),
+            0,
+            n,
+          );
+        for (const n of [2, 3])
+          add(
+            n + t(" rumah keluarga", " family homes"),
+            n * 36 * Number($("homeRate").value) * 1.1 + 20,
+            0.75,
+            0.75 * (0.08 + 0.1),
+            [50, 50, 100, 0],
+            (scale ? n : 2) * q,
+            n,
+          );
+        const min = Math.min(0, ...data.map((d) => d.profit)),
+          max = Math.max(0, ...data.map((d) => d.profit)),
+          range = max - min || 1,
+          z = (-min / range) * 100;
+        $("units").textContent = t(
+          "Modal dalam juta Rp · Balik modal sederhana. *Rp60 jt belum terbukti. Biliar hanya biaya tambahan setelah padel berhenti.",
+          "Capital in Rp millions · Simple payback. *Rp60m is unverified. Billiards covers only new costs after padel closes.",
+        );
+        data.forEach((d, i) => {
+          const usage = d.rooms
+            ? `${fmt(d.qty)} / ${d.rooms} · ${fmt((100 * d.qty) / d.rooms)}% ${t("hunian terbayar", "paid occupancy")}`
+            : fmt(d.qty / 26 / (d.tables || 1)) +
+              (d.tables
+                ? t(" jam/meja/hari", " h/table/day")
+                : t(" jam/hari", " h/day")) +
+              ` · ${fmt(d.qty)} ${t("jam/bulan", "h/month")}`;
+          const width = (d.profit / range) * 100;
+          $("bars").children[i].firstElementChild.innerHTML =
+            `<div class="line"><b>${d.name}</b><strong class="num ${d.profit < 0 ? "loss" : ""}">${money(d.profit)}</strong></div>
+          <div class="bar" aria-hidden="true" style="--origin:${z}%"><i class="${d.profit < 0 ? "loss" : ""}" style="left:${Math.min(z, z + width)}%;width:${Math.abs(width)}%"></i></div>
+          <small>${t("Modal", "Capital")} ${fmt(d.k)} · ROI ${fmt((1200 * d.profit) / d.k, 1)}% · ${d.profit > 0 ? fmt(d.k / 12 / d.profit, 1) + t(" th", " yr") : t("Tidak kembali", "No payback")}<br>${usage}</small>`;
+        });
+        $("ledger").innerHTML = data
+          .map((d) => row([d.name, m(d.sales), m(d.cost), m(d.profit)]))
+          .join("");
+        $("targets").innerHTML = data
+          .map((d) => {
+            const goal = (v) =>
+              d.rooms
+                ? v > d.rooms
+                  ? "&gt;100%"
+                  : fmt(Math.ceil(v * 100) / 100)
+                : fmt(Math.ceil(v));
+            return row([d.name, fmt(d.qty), goal(d.be), goal(d.goal)]);
+          })
+          .join("");
+        $("change").textContent = scale
+          ? t(
+              `6 meja memerlukan ${data[9].qty} jam/bulan, dibanding ${data[7].qty} untuk 4 meja. Uji apakah ada pelanggan tambahan saat semua meja terisi.`,
+              `Six tables need ${data[9].qty} h/month versus ${data[7].qty} for four. Check for extra customers when all tables are busy.`,
+            )
+          : t(
+              `Dengan total ${data[7].qty} jam/bulan, omzet biliar sama. Dua meja perlu ${fmt(data[5].qty / 52)} jam/hari per meja. Kamar tambahan atau rumah ketiga tidak menambah omzet bila jumlah penyewa tetap.`,
+              `At ${data[7].qty} h/month, billiards sales are flat. Two tables need ${fmt(data[5].qty / 52)} h/day each. Extra rooms or a third home add no revenue if tenant numbers stay fixed.`,
+            );
+        if (!translate) return;
+        $("facts").innerHTML =
+          `<h2>${t("Bukti pasar", "Market signals")}</h2><div class="tiles"><div><b>20 / 44</b>${t("Jam malam padel ditandai dipesan di Jember", "Jember evening padel hours marked booked")}</div><div><b>0 / 140</b>${t("Jam lain pada hari yang sama", "Other hours on the same day")}</div></div><p class="sub">${link("https://ayo.co.id/venues/sport-city/padel/kabupaten-jember", "AYO")} · 28 Dec 2026, 04:08 WIB · ${t("11 lapangan, 6 lokasi. Satu pengamatan, bukan pembayaran.", "11 courts, 6 sites. One snapshot, not paid sales.")}</p>` +
+          [
+            [
+              "Kos",
+              t(
+                "144 peserta lolos gelombang pertama UAS pada Mei 2025. Bukan jumlah penyewa. Iklan Barokah menawarkan 10 kamar tanpa tarif.",
+                "144 UAS first-wave passes in May 2025. They are not confirmed renters. Barokah advertised 10 rooms without a price.",
+              ),
+              "https://uas.ac.id/?asesor_lihat=13276",
+              "UAS",
+            ],
+            [
+              "Padel",
+              t(
+                "16 tim di turnamen Jember. Perjalanan dari kota diperkirakan 47 menit sekali jalan. Utamakan grup setempat.",
+                "16 teams at a Jember tournament. The city is about 47 minutes away by car. Test nearby groups first.",
+              ),
+              "https://radarjember.jawapos.com/sinergi/2609140008/punya-lapangan-padel-terbanyak-sempusari-sport-center-jember-resmi-tampil-makin-modern",
+              "Radar Jember",
+            ],
+            [
+              t("Serbaguna", "Shared court"),
+              t(
+                "Bulu tangkis di United Rp35–40 rb/jam. Belum ada bukti kelas atau pickleball berbayar di Kencong.",
+                "United badminton costs Rp35–40k/hour. No confirmed paid classes or pickleball in Kencong.",
+              ),
+              "https://unitedjember.com/",
+              "United",
+            ],
+            [
+              t("Biliar", "Billiards"),
+              t(
+                "Lima calon pesaing lokal, tanpa data pemakaian. Satu meja baru perlu tambahan 14 jam terbayar per bulan agar kembali dalam 5 tahun.",
+                "Five local leads, no verified utilization. Each extra table needs 14 additional paid hours/month to recover its price in five years.",
+              ),
+              "https://ppid.jemberkab.go.id/index.php/berita/informasi-lowongan-pekerjaan-per-tanggal-29-oktober-2025-posisi-billiard-dgrey-corner-kencong-jember-20251029",
+              "D’Grey",
+            ],
+          ]
+            .map(
+              ([a, b, u, c]) =>
+                `<details><summary>${a}</summary>${b} ${link(u, c)}</details>`,
+            )
+            .join("");
+        $("methods").innerHTML =
+          `<h2>${t("Asumsi, bukan ramalan", "Assumptions, not forecasts")}</h2>
+        <p>${t("Permintaan rendah / acuan / tinggi. Tarif dan biaya dalam ribu Rp. Biaya tetap awal per bulan.", "Low / reference / high demand. Prices and costs in Rp thousands. Default monthly fixed costs.")}</p>
+        <table>${head(t(["Usaha", "Pemakaian", "Tarif − biaya", "Tetap"], ["Business", "Usage", "Price − cost", "Fixed"]))}
+        ${row(["Kos", "65/85/95%", "500 − 8%", 1000])}
+        ${row([t("Rumah", "Homes"), "65/85/95%", "750 − 18%", 200])}
+        ${row(["Padel 390", t("0,5/1/2", "0.5/1/2"), "150 − 5", 5000])}
+        ${row(["Padel 60*", "1/2/3", "50 − 5", 1000])}
+        ${row([t("Serbaguna", "Shared"), "1/2/4", "50 − 5", 2000])}
+        ${row([t("Biliar", "Billiards"), "2/3/4", "20 − 3", 4000])}</table>
+        <p>${t("Keluarga bisa pindah sepanjang tahun karena pekerjaan, pernikahan, atau sekolah. Sewa Rp750 rb per rumah per bulan belum terkonfirmasi di Kencong. Modal tiap rumah 36 m² × biaya per m² × 1,1, ditambah Rp20 jt sekali per lokasi. Dari sewa bruto, sisihkan 8% untuk perbaikan dan 10% untuk PPh final.", "Families can move year-round for work, marriage or school. Rent of Rp750k per home per month is unconfirmed in Kencong. Each home costs 36 m² × the selected rate × 1.1, plus Rp20m once per site. Deduct 8% of gross rent for repairs and 10% for final income tax.")} ${link("https://www.pajak.go.id/id/peraturan/09lJ2gzlqL-34-tahun-2017", "PP 34/2017")}</p>
+        <p class="sub">${t("Kos per kamar/bulan. Olahraga per jam, 26 hari/bulan. Jumlah tetap memakai 6 kamar, 2 rumah atau 4 meja sebagai acuan. Biaya biliar Rp20 jt + Rp13,96 jt/meja + atap. Cek jam sibuk, izin, akses, biaya staf dan perawatan. Tanpa sewa tanah, bunga, pajak lain atau nilai jual.", "Kos per room/month. Sports per hour, 26 days/month. Fixed demand uses six rooms, two homes or four tables as the baseline. Billiards costs Rp20m + Rp13.96m/table + roof. Check peak times, permits, access, staffing and upkeep. Excludes land rent, financing, other taxes and resale.")}</p>`;
+      }
+      $("choices").onclick = (e) => {
+        if (e.target.tagName === "BUTTON") {
+          level = +e.target.value;
+          for (const b of $("choices").children)
+            b.setAttribute("aria-pressed", +b.value === level);
+          render();
+        }
+      };
+      for (const id of ["mode", "roof", "homeRate"])
+        $(id).onchange = () => render();
+      $("bars").oninput = ({ target }) => {
+        if (target.validity.valid) render();
+        else target.reportValidity();
+      };
+      $("bars").addEventListener("focusout", ({ target }) => {
+        if (target.matches("input:invalid")) {
+          target.value = target.defaultValue;
+          render();
+        }
+      });
+      $("lang").onclick = () => {
+        en = !en;
+        words();
+      };
+      words();
+    </script>
+  </body>
+</html>
