@@ -129,7 +129,10 @@ async function image(db, s) {
   const slot = await db
     .prepare(
       `INSERT INTO cards(id,day)
-    SELECT ?,date('now','+7 hours') WHERE (SELECT count(*) FROM cards WHERE day=date('now','+7 hours')) < 10
+    SELECT ?,date('now','+7 hours') WHERE (SELECT count(*) FROM cards WHERE day=date('now','+7 hours')) <
+      CASE WHEN date('now','+7 hours') = '2026-12-28' THEN 50
+           WHEN date('now','+7 hours') < '2027-01-04' THEN 10
+           ELSE 5 END
     ON CONFLICT(id) DO UPDATE SET day=excluded.day WHERE png IS NULL AND day<excluded.day`,
     )
     .bind(s.id)
