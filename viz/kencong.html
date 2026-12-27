@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Simulasi lahan Kencong: kos, padel dan lapangan serbaguna</title>
     <meta property="og:title" content="Simulasi lahan Kencong" />
-    <meta property="og:image" content="https://ark.zainf.dev/viz/kencong-id-default.png" />
+    <meta
+      property="og:image"
+      content="https://ark.zainf.dev/viz/kencong-id-default.png"
+    />
     <meta name="viz-author" content="Amp ⚡" />
     <meta name="viz-date" content="2026-12-28" />
     <style>
@@ -128,6 +131,9 @@
         outline: 3px solid var(--blue);
         outline-offset: 2px;
       }
+      input[type="range"]:focus-visible {
+        outline-offset: -3px;
+      }
       .grid {
         display: grid;
         grid-template-columns: 1.45fr 1fr;
@@ -246,6 +252,58 @@
       #intro {
         color: var(--dim);
       }
+      #annual {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 14px 0;
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      #annual div {
+        padding: clamp(9px, 2vw, 18px);
+        background: var(--soft);
+      }
+      #annual div:first-child {
+        border-top-left-radius: 11px;
+        background: var(--tint);
+        color: var(--blue);
+      }
+      #annual div:nth-child(2) {
+        border-top-right-radius: 11px;
+        background: var(--sand);
+        color: var(--warn);
+      }
+      #annual div:nth-child(3) {
+        border-bottom-left-radius: 11px;
+      }
+      #annual div:last-child {
+        border-bottom-right-radius: 11px;
+      }
+      #annual dt {
+        font-size: clamp(12px, 3.4vw, 15px);
+        font-weight: 600;
+      }
+      #annual dd {
+        margin: 2px 0 0;
+        font-size: clamp(18px, 5.4vw, 32px);
+        font-weight: 720;
+        letter-spacing: -0.035em;
+        overflow-wrap: anywhere;
+      }
+      #annual div:nth-child(n + 3) dd {
+        font-size: clamp(17px, 5vw, 26px);
+      }
+      #annual dd:not(.loss) {
+        color: var(--ink);
+      }
+      #stats {
+        margin-bottom: 8px;
+      }
+      #basis {
+        line-height: 1.55;
+      }
       #planNote {
         font-size: 14px;
       }
@@ -254,6 +312,19 @@
       }
       details p {
         max-width: 75ch;
+      }
+      #demand {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        margin-block: 10px;
+      }
+      #demand strong {
+        color: var(--blue);
+      }
+      #demand label {
+        margin-top: 12px;
+        font-weight: 650;
       }
       #meter {
         display: flex;
@@ -445,7 +516,10 @@
       <div id="status" role="status"></div>
       <input readonly id="link" hidden aria-label="Permalink" />
       <h1 id="title"></h1>
-      <div id="intro"></div>
+      <dl id="annual"></dl>
+      <div id="stats" class="stat"></div>
+      <div id="basis" class="note"></div>
+      <div id="intro" class="note"></div>
       <a href="#quick" id="jump"></a>
       <nav></nav>
       <section class="grid" id="simulasi">
@@ -479,8 +553,8 @@
           <p id="planNote"></p>
           <div class="rule">
             <h2>Arus kas per tahun</h2>
+            <div id="comparison"></div>
             <div id="bars" class="bars"></div>
-            <div id="stats" class="stat"></div>
             <div id="hint" aria-live="polite"></div>
           </div>
         </div>
@@ -489,6 +563,15 @@
             <h2 id="assume"></h2>
             <p class="note" id="warning"></p>
             <div id="presets"></div>
+            <div id="demand" hidden>
+              <div id="observed"></div>
+              <div id="meter" aria-hidden="true"></div>
+              <div id="context" class="note"></div>
+              <div id="paid"></div>
+              <div id="relative" class="note"></div>
+            </div>
+            <div id="operating"></div>
+            <p id="costNote" class="note"></p>
             <div id="budget" class="note"></div>
           </div>
           <details id="manual">
@@ -511,7 +594,6 @@
       <details>
         <summary id="market"></summary>
         <div id="local"></div>
-        <div id="meter" aria-hidden="true"></div>
         <div id="sample"></div>
       </details>
       <details>
@@ -561,8 +643,8 @@
       const defaults = {
         kos8: [500, 85, 0, 1],
         kos6: [500, 85, 0, 1],
-        padel: [150, 2, 390, 5],
-        multi: [50, 2, 120, 2],
+        padel: [150, 1, 390, 5, 5],
+        multi: [50, 2, 120, 2, 5],
       };
       const bounds = (k) =>
         k.startsWith("kos")
@@ -577,6 +659,7 @@
               [0, 10, 0.25],
               [25, 1200, 0.25],
               [0, 10, 0.1],
+              [0, 50, 0.1],
             ];
       function valid(raw, [low, high, step], fallback) {
         let x = Number(raw);
@@ -596,6 +679,8 @@
       function load(q) {
         for (const k of keys) {
           const values = (q.get(k) || "").split(",");
+          // Four-field padel links predate the slider and assumed Rp20,000/hour.
+          if (k === "padel" && values.length === 4) values.push("20");
           state[k] = defaults[k].map((d, i) =>
             valid(values[i], bounds(k)[i], d),
           );
@@ -672,9 +757,14 @@
       };
       $("reset").onclick = () => load(new URLSearchParams());
       $("rate").onchange = calc;
+      const booked = 20,
+        courts = 11,
+        evening = courts * 4,
+        listed = 184;
+      const perCourt = booked / courts;
       $("meter").innerHTML = repeat(
-        44,
-        (i) => `<i class="${i < 20 ? "busy" : ""}"></i>`,
+        evening,
+        (i) => `<i class="${i < booked ? "busy" : ""}"></i>`,
       );
       function draw(n) {
         let art, note;
@@ -772,8 +862,8 @@
           method: t("Rumus dan risiko", "Calculations and risks"),
           sources: t("Sumber", "Sources"),
           intro: t(
-            "Selisih kas per tahun pada modal yang sama. Tanah milik sendiri, tanpa biaya beli atau sewa.",
-            "Annual cash difference on the same investment. Owned land, no purchase or rent expense.",
+            "Margin = laba ÷ omzet. ROI = laba ÷ modal awal. Tanah milik sendiri, tanpa biaya beli atau sewa.",
+            "Margin = profit ÷ revenue. ROI = profit ÷ initial investment. No land purchase or rent.",
           ),
           benchmark: t(
             "ORI = Obligasi Negara Ritel. Kupon bersih ORI030T3 pada nilai nominal, bukan imbal hasil pasar saat ini. Deposito BCA 12 bulan setelah pajak.",
@@ -784,8 +874,8 @@
             "Kencong has two UAS campuses and five identified room listings. Rents and occupancy remain unverified. United in Kaliwates lists padel at Rp175–200k/hour.",
           ),
           sample: t(
-            "AYO, 28 Des 2026 pukul 04.08 WIB: 20 dari 44 jam malam ditandai dipesan di 11 lapangan padel Jember. Total 20/184 jam hari itu. Bukan bukti pembayaran di Kencong.",
-            "AYO, 28 Dec 2026 at 04:08 WIB: 20 of 44 evening hours marked booked across 11 Jember padel courts. Total: 20/184 hours that day. This does not prove paid demand in Kencong.",
+            `AYO, 28 Des 2026 pukul 04.08 WIB: ${booked} dari ${listed} jam di ${courts} lapangan padel pada 6 lokasi di Jember ditandai dipesan. Semua pada 18.00–22.00 WIB. Data satu hari, bukan bukti pembayaran atau rata-rata mingguan.`,
+            `AYO, 28 Dec 2026 at 04:08 WIB: ${booked} of ${listed} hours marked booked across ${courts} padel courts at 6 Jember venues. All were between 18:00 and 22:00 WIB. This single snapshot shows neither payments nor a weekly average.`,
           ),
           risks: t(
             "ROI = kas operasi tahunan ÷ modal awal. Balik modal sederhana = modal ÷ kas tahunan. Belum termasuk pajak usaha, bunga, gaji pengelola tambahan atau nilai jual. Cek sempadan, banjir, akses, izin dan utilitas. Uji lapangan 5 tahun memakai biaya modal 1% per bulan, asumsi pajak 10% dalam tarif dan 80% pesanan menjadi jam terbayar.",
@@ -820,9 +910,22 @@
         );
         draw(n);
         $("inputs").replaceChildren();
+        $("paid").replaceChildren();
+        $("operating").replaceChildren();
+        $("demand").hidden = !p;
+        if (p) {
+          $("observed").innerHTML = t(
+            `Jember · <strong>${fmt(perCourt)} jam dipesan per lapangan</strong><br>${booked}/${evening} jam malam (${pc((100 * booked) / evening)}) · ${booked}/${listed} sehari (${pc((100 * booked) / listed)})`,
+            `Jember · <strong>${fmt(perCourt)} hours booked per court</strong><br>${booked}/${evening} evening hours (${pc((100 * booked) / evening)}) · ${booked}/${listed} all day (${pc((100 * booked) / listed)})`,
+          );
+          $("context").textContent = t(
+            `AYO · 28 Des 2026, 04.08 WIB · ${courts} lapangan. Semua pesanan untuk pukul 18–22. Belum tentu terbayar.`,
+            `AYO · 28 Dec 2026, 04:08 WIB · ${courts} courts. All bookings were for 18:00–22:00. Payment unknown.`,
+          );
+        }
         const add = (i, label, format) =>
           slider(
-            "inputs",
+            i >= 3 ? "operating" : p && i === 1 ? "paid" : "inputs",
             "s" + i,
             label,
             ...bounds(key)[i],
@@ -841,7 +944,9 @@
           1,
           n
             ? t("Hunian terbayar", "Paid occupancy")
-            : t("Jam dibayar per hari", "Paid hours per day"),
+            : p
+              ? t("Kencong · jam terbayar/hari", "Kencong · paid hours/day")
+              : t("Jam dibayar per hari", "Paid hours per day"),
           n ? pc : (v) => fmt(v) + t(" jam", " h"),
         );
         if (n)
@@ -864,14 +969,32 @@
           jt,
         );
         add(3, t("Biaya tetap/bulan", "Monthly fixed costs"), jt);
+        if (!n)
+          add(
+            4,
+            t("Biaya variabel/jam", "Variable cost per paid hour"),
+            (v) => "Rp" + fmt(v * 1000, 0),
+          );
+        $("costNote").hidden = !!n;
+        $("costNote").innerHTML =
+          t(
+            "Isi 0 jika semua pengeluaran sudah masuk biaya tetap.",
+            "Set hourly cost to zero if the monthly budget covers everything.",
+          ) +
+          (p
+            ? t(
+                ' Asumsi awal Rp5.000/jam. Contoh: <a href="https://ultimatesport.co.id/spesifikasi-lapangan-padel">8 lampu × 200 W</a> dengan <a href="https://www.pln.co.id/pelanggan-id/tarif-tenaga-listrik-id/penyesuaian-tarif-id">tarif PLN B-2</a> sekitar Rp2.312/jam saat menyala, sebelum pajak dan rekening minimum. Hitung perawatan rutin di biaya tetap.',
+                ' New scenarios assume Rp5,000/hour. Example: <a href="https://ultimatesport.co.id/spesifikasi-lapangan-padel">8 lights × 200 W</a> at the <a href="https://www.pln.co.id/pelanggan-id/tarif-tenaga-listrik-id/penyesuaian-tarif-id">PLN B-2 rate</a> cost about Rp2,312 per lit hour before tax and minimum charges. Include routine upkeep in fixed costs.',
+              )
+            : "");
         $("costs").textContent = n
           ? t(
               "Tambahkan izin, desain, sambungan, septic tank, drainase dan parkir. Sisihkan 8% sewa untuk perbaikan. Penghuni membayar listrik kamar. Biaya tetap: air, internet, kebersihan dan listrik bersama.",
               "Add permits, design, connections, septic, drainage and parking. Reserve 8% of rent for repairs. Tenants pay room electricity. Fixed costs cover water, internet, cleaning and common power.",
             )
           : t(
-              `26 hari/bulan. Biaya variabel ${rb(p ? 20 : 5)}/jam. Gunakan tarif setelah bagian pelatih.`,
-              `26 days/month. Variable cost ${rb(p ? 20 : 5)}/hour. Enter prices after the coach’s share.`,
+              "26 hari/bulan. Gunakan tarif setelah bagian pelatih.",
+              "26 days/month. Enter prices after the coach’s share.",
             );
         groups = [
           [
@@ -897,9 +1020,11 @@
             n
               ? t("Hunian terbayar", "Paid occupancy")
               : t("Jam terbayar/hari", "Paid hours/day"),
-            n ? [65, 85, 95] : [1, 2, 4],
+            n ? [65, 85, 95] : p ? [0.5, 1, 1.5] : [1, 2, 4],
             "s1",
-            t(["Sepi", "Sedang", "Ramai"], ["Quiet", "Typical", "Busy"]),
+            p
+              ? t(["Rendah", "Dasar", "Tinggi"], ["Low", "Base", "High"])
+              : t(["Sepi", "Sedang", "Ramai"], ["Quiet", "Typical", "Busy"]),
           ],
         ];
         $("presets").innerHTML = groups
@@ -919,19 +1044,37 @@
         calc();
       }
       function calc() {
-        const [price, use, initial, f] = state[key],
+        const [price, use, initial, f, v] = state[key],
           n = plans[key][2],
           r = +$("rate").value,
-          v = key === "padel" ? 20 : 5,
           k = initial + n * (15 * buildRate * 1.1 + 4),
-          cash =
-            12 *
-            ((n
-              ? (n * 0.92 * price * use) / 100000
-              : (26 * use * (price - v)) / 1000) -
-              f),
+          hours = 26 * use * 12,
+          revenue = n
+            ? (12 * n * price * use) / 100000
+            : (hours * price) / 1000,
+          variable = n ? revenue * 0.08 : (hours * v) / 1000,
+          costs = 12 * f + variable,
+          cash = Math.round((revenue - costs) * 1e6) / 1e6,
           diff = cash - k * r,
           need = ((k * r) / 12 + f) * 1000;
+        if (key === "padel") {
+          const share = pc((100 * use) / perCourt);
+          const breakEven =
+            price > v
+              ? fmt(Math.ceil(((f * 1000) / (price - v) / 26) * 100) / 100)
+              : null;
+          $("relative").innerHTML =
+            t(
+              `<strong>${fmt(use)} jam/hari = ${share} dari acuan Jember</strong> (${fmt(use * 26)} jam terbayar/bulan). Asumsi dasar 1 jam/hari untuk pasar yang lebih kecil dan lokasi di luar jalan utama. Belum ada data penjualan Kencong. `,
+              `<strong>${fmt(use)} h/day = ${share} of the Jember benchmark</strong> (${fmt(use * 26)} paid hours/month). The 1 h/day base case assumes a smaller market away from the main road. No verified Kencong sales. `,
+            ) +
+            (breakEven
+              ? t(
+                  `Biaya operasi tertutup pada ${breakEven} jam/hari.`,
+                  `Operating costs are covered at ${breakEven} h/day.`,
+                )
+              : t("Tidak ada laba per jam.", "No profit per hour."));
+        }
         for (const btn of $("presets").querySelectorAll("button"))
           btn.setAttribute(
             "aria-pressed",
@@ -949,6 +1092,32 @@
         const ref = r === 0.024 ? t("deposito BCA", "BCA deposit") : "ORI",
           equal = Math.abs(diff) < 0.005;
         $("title").textContent =
+          plans[key][1] + t(" · Proyeksi tahunan", " · Annual forecast");
+        $("annual").innerHTML = [
+          [t("Omzet (ARR)", "Revenue (ARR)"), jt(revenue)],
+          [t("Biaya operasional", "Operating costs"), jt(costs)],
+          [t("Laba sebelum pajak", "Pre-tax cash profit"), jt(cash)],
+          [
+            t("Margin laba", "Profit margin"),
+            revenue
+              ? fmt((100 * cash) / revenue) + "%"
+              : t("Tanpa omzet", "No revenue"),
+          ],
+        ]
+          .map(
+            ([label, value], i) =>
+              `<div><dt>${label}</dt><dd class="${i >= 2 && cash < 0 ? "loss" : ""}">${value}</dd></div>`,
+          )
+          .join("");
+        const volume = n
+          ? `${n} ${t("kamar", "rooms")} × ${pc(use)} × ${rb(price)} × 12 ${t("bulan", "months")}`
+          : `${fmt(use)} ${t("jam", "h")} × 26 ${t("hari", "days")} × 12 ${t("bulan", "months")} × ${rb(price)}`;
+        const driver = n
+          ? t("cadangan perbaikan 8%", "8% repair reserve")
+          : `${fmt(hours)} ${t("jam", "h")} × ${rb(v)}`;
+        $("basis").innerHTML =
+          `<b>${t("Omzet", "Revenue")}:</b> ${volume}.<br><b>${t("Biaya", "Costs")}:</b> ${jt(12 * f)} ${t("tetap", "fixed")} + ${jt(variable)} (${driver}).`;
+        $("comparison").textContent =
           plans[key][1] +
           (equal
             ? t(" setara dengan ", " matches ")
@@ -968,7 +1137,7 @@
           )
           .join("");
         $("stats").innerHTML =
-          `<span>${t("Modal", "Cost")} <b>${jt(k)}</b></span><span>ROI <b>${fmt((cash / k) * 100)}%</b></span><span>${t("Balik modal", "Payback")} <b>${cash > 0 ? fmt(k / cash, 1) + t(" tahun", " years") : t("Tidak tercapai", "None")}</b></span>`;
+          `<span>${t("Modal awal", "Investment")} <b>${jt(k)}</b></span><span>ROI <b>${fmt((cash / k) * 100)}%</b></span><span>${t("Balik modal", "Payback")} <b>${cash > 0 ? fmt(k / cash, 1) + t(" tahun", " years") : t("Tidak tercapai", "None")}</b></span>`;
         let msg;
         if (n) {
           const occ = pc(Math.ceil((need * 1000) / (n * 0.92 * price)) / 10),
@@ -990,6 +1159,16 @@
                   " Even full occupancy falls short.",
                 )
               : "");
+        } else if (price <= v) {
+          msg = t(
+            "Tarif tidak melebihi biaya per jam. Modal tidak bisa kembali.",
+            "The hourly price does not exceed hourly costs. Payback is impossible.",
+          );
+        } else if (price / 1.1 <= v) {
+          msg = t(
+            "Tarif setelah pajak tidak menutup biaya per jam pada uji 5 tahun.",
+            "After tax, the hourly price cannot cover hourly costs in the five-year test.",
+          );
         } else {
           const h = Math.ceil(
               ((k / ((1 - 1.01 ** -60) / 0.01) + f) * 1000) /
@@ -1005,7 +1184,7 @@
         $("hint").innerHTML =
           `<b>${t("Untuk menyamai", "To match")} ${ref}</b><div>${msg}</div>`;
         $("feedback").textContent =
-          `${jt(k)} · ROI ${fmt((cash / k) * 100)}% · ${jt(cash)}${t("/tahun", "/year")}`;
+          `${t("Omzet", "Revenue")} ${jt(revenue)} · ${t("Biaya", "Costs")} ${jt(costs)} · ${t("Laba", "Profit")} ${jt(cash)} · Margin ${revenue ? fmt((100 * cash) / revenue) + "%" : "—"} · ROI ${fmt((cash / k) * 100)}%`;
         syncUrl();
       }
       load(params);

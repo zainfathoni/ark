@@ -19,7 +19,7 @@ function scenario(q) {
     return;
   for (const name of plans) {
     const raw = q.get(name) || "";
-    if (!/^\d+(?:,\d+(?:\.\d{1,2})?){3}$/.test(raw)) return;
+    if (!/^\d+(?:,\d+(?:\.\d{1,2})?){3,4}$/.test(raw)) return;
     const limits = name.startsWith("kos")
       ? [
           [200, 1500, 5],
@@ -32,8 +32,10 @@ function scenario(q) {
           [0, 10, 0.25],
           [25, 1200, 0.25],
           [0, 10, 0.1],
+          [0, 50, 0.1],
         ];
     if (
+      raw.split(",").length > limits.length ||
       raw.split(",").some((x, i) => {
         const [a, b, d] = limits[i];
         return x < a || x > b || Math.abs(x / d - Math.round(x / d)) > 1e-7;
@@ -42,15 +44,17 @@ function scenario(q) {
       return;
   }
   if (Math.abs(build * 20 - Math.round(build * 20)) > 1e-7) return;
-  const [price, use, initial, f] = q.get(plan).split(",").map(Number);
+  // Older court links used a fixed hourly cost and only stored four fields.
+  const [price, use, initial, f, v = plan === "padel" ? 20 : 5] = q
+    .get(plan)
+    .split(",")
+    .map(Number);
   const n = plan === "kos8" ? 8 : plan === "kos6" ? 6 : 0;
   const k = initial + n * (15 * build * 1.1 + 4);
-  const cash =
-    12 *
-    ((n
-      ? (n * 0.92 * price * use) / 100000
-      : (26 * use * (price - (plan === "padel" ? 20 : 5))) / 1000) -
-      f);
+  const hours = 26 * use * 12;
+  const revenue = n ? (12 * n * price * use) / 100000 : (hours * price) / 1000;
+  const costs = 12 * f + (n ? revenue * 0.08 : (hours * v) / 1000);
+  const cash = Math.round((revenue - costs) * 1e6) / 1e6;
   const en = lang === "en";
   const fmt = (x, d = 2) =>
     x.toLocaleString(en ? "en-US" : "id-ID", {
