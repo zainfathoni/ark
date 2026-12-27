@@ -117,5 +117,12 @@
     "date": "2026-05-13",
     "category": "System",
     "protected": false
+  },
+  {
+    "slug": "padel-double-single",
+    "title": "Lapangan Padel — Double & Single",
+    "author": "Alpha Trion",
+    "date": "2026-12-27",
+    "protected": false
   }
 ]
