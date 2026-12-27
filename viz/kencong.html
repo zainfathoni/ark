@@ -252,7 +252,7 @@
       #intro {
         color: var(--dim);
       }
-      #annual {
+      #summary {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         margin: 14px 0;
@@ -261,41 +261,44 @@
         border: 1px solid var(--line);
         border-radius: 12px;
       }
-      #annual div {
+      #summary div {
         padding: clamp(9px, 2vw, 18px);
         background: var(--soft);
       }
-      #annual div:first-child {
+      #summary div:first-child {
         border-top-left-radius: 11px;
         background: var(--tint);
         color: var(--blue);
       }
-      #annual div:nth-child(2) {
+      #summary div:nth-child(2) {
         border-top-right-radius: 11px;
         background: var(--sand);
         color: var(--warn);
       }
-      #annual div:nth-child(3) {
+      #summary div:nth-child(3) {
         border-bottom-left-radius: 11px;
+        background: var(--land);
       }
-      #annual div:last-child {
+      #summary div:last-child {
         border-bottom-right-radius: 11px;
       }
-      #annual dt {
+      #summary dt {
         font-size: clamp(12px, 3.4vw, 15px);
         font-weight: 600;
       }
-      #annual dd {
+      #summary dd {
         margin: 2px 0 0;
-        font-size: clamp(18px, 5.4vw, 32px);
+        font-size: clamp(16px, 4.85vw, 32px);
         font-weight: 720;
         letter-spacing: -0.035em;
         overflow-wrap: anywhere;
       }
-      #annual div:nth-child(n + 3) dd {
-        font-size: clamp(17px, 5vw, 26px);
+      #summary small {
+        display: block;
+        font-weight: 500;
+        letter-spacing: normal;
       }
-      #annual dd:not(.loss) {
+      #summary dd:not(.loss) {
         color: var(--ink);
       }
       #stats {
@@ -516,7 +519,7 @@
       <div id="status" role="status"></div>
       <input readonly id="link" hidden aria-label="Permalink" />
       <h1 id="title"></h1>
-      <dl id="annual"></dl>
+      <dl id="summary"></dl>
       <div id="stats" class="stat"></div>
       <div id="basis" class="note"></div>
       <div id="intro" class="note"></div>
@@ -702,7 +705,7 @@
       }
       function syncUrl() {
         const query = url(key);
-        $("link").value = "https://share.zainf.dev/kencong" + query;
+        $("link").value = "https://share.zainf.dev/kencong" + query + "&card=2";
         $("link").hidden = true;
         $("status").textContent = "";
         for (const a of nav.children) a.href = url(a.dataset.plan);
@@ -862,8 +865,8 @@
           method: t("Rumus dan risiko", "Calculations and risks"),
           sources: t("Sumber", "Sources"),
           intro: t(
-            "Margin = laba ÷ omzet. ROI = laba ÷ modal awal. Tanah milik sendiri, tanpa biaya beli atau sewa.",
-            "Margin = profit ÷ revenue. ROI = profit ÷ initial investment. No land purchase or rent.",
+            "Margin = laba ÷ omzet. ROI = laba tahunan ÷ modal awal. Tanah milik sendiri, tanpa biaya beli atau sewa.",
+            "Margin = profit ÷ revenue. ROI = annual profit ÷ initial investment. No land purchase or rent.",
           ),
           benchmark: t(
             "ORI = Obligasi Negara Ritel. Kupon bersih ORI030T3 pada nilai nominal, bukan imbal hasil pasar saat ini. Deposito BCA 12 bulan setelah pajak.",
@@ -1092,31 +1095,31 @@
         const ref = r === 0.024 ? t("deposito BCA", "BCA deposit") : "ORI",
           equal = Math.abs(diff) < 0.005;
         $("title").textContent =
-          plans[key][1] + t(" · Proyeksi tahunan", " · Annual forecast");
-        $("annual").innerHTML = [
-          [t("Omzet (ARR)", "Revenue (ARR)"), jt(revenue)],
-          [t("Biaya operasional", "Operating costs"), jt(costs)],
-          [t("Laba sebelum pajak", "Pre-tax cash profit"), jt(cash)],
-          [
-            t("Margin laba", "Profit margin"),
-            revenue
-              ? fmt((100 * cash) / revenue) + "%"
-              : t("Tanpa omzet", "No revenue"),
-          ],
+          plans[key][1] + t(" · Proyeksi bulanan", " · Monthly forecast");
+        const monthly = (amount) =>
+          (amount < 0 ? "−Rp" : "Rp") + fmt((Math.abs(amount) * 1e6) / 12, 0);
+        const margin = revenue
+          ? fmt((100 * cash) / revenue) + "%"
+          : t("Tanpa omzet", "No revenue");
+        $("summary").innerHTML = [
+          [t("Omzet", "Revenue"), revenue],
+          [t("Biaya operasional", "Operating costs"), costs],
+          [t("Laba sebelum pajak", "Pre-tax cash profit"), cash],
+          [t("Margin laba", "Profit margin"), margin],
         ]
           .map(
             ([label, value], i) =>
-              `<div><dt>${label}</dt><dd class="${i >= 2 && cash < 0 ? "loss" : ""}">${value}</dd></div>`,
+              `<div><dt>${label}</dt><dd class="${i >= 2 && cash < 0 ? "loss" : ""}">${typeof value === "number" ? `${monthly(value)}<small>${jt(value)}${t("/tahun", "/year")}</small>` : value}</dd></div>`,
           )
           .join("");
         const volume = n
-          ? `${n} ${t("kamar", "rooms")} × ${pc(use)} × ${rb(price)} × 12 ${t("bulan", "months")}`
-          : `${fmt(use)} ${t("jam", "h")} × 26 ${t("hari", "days")} × 12 ${t("bulan", "months")} × ${rb(price)}`;
+          ? `${n} ${t("kamar", "rooms")} × ${pc(use)} × ${rb(price)}`
+          : `${fmt(use)} ${t("jam", "h")} × 26 ${t("hari", "days")} × ${rb(price)}`;
         const driver = n
           ? t("cadangan perbaikan 8%", "8% repair reserve")
-          : `${fmt(hours)} ${t("jam", "h")} × ${rb(v)}`;
+          : `${fmt(hours / 12)} ${t("jam", "h")} × ${rb(v)}`;
         $("basis").innerHTML =
-          `<b>${t("Omzet", "Revenue")}:</b> ${volume}.<br><b>${t("Biaya", "Costs")}:</b> ${jt(12 * f)} ${t("tetap", "fixed")} + ${jt(variable)} (${driver}).`;
+          `<b>${t("Omzet/bulan", "Monthly revenue")}:</b> ${volume}.<br><b>${t("Biaya/bulan", "Monthly costs")}:</b> ${monthly(12 * f)} ${t("tetap", "fixed")} + ${monthly(variable)} (${driver}).`;
         $("comparison").textContent =
           plans[key][1] +
           (equal
@@ -1137,7 +1140,7 @@
           )
           .join("");
         $("stats").innerHTML =
-          `<span>${t("Modal awal", "Investment")} <b>${jt(k)}</b></span><span>ROI <b>${fmt((cash / k) * 100)}%</b></span><span>${t("Balik modal", "Payback")} <b>${cash > 0 ? fmt(k / cash, 1) + t(" tahun", " years") : t("Tidak tercapai", "None")}</b></span>`;
+          `<span>${t("Modal awal", "Investment")} <b>${jt(k)}</b></span><span>${t("ROI tahunan", "Annual ROI")} <b>${fmt((cash / k) * 100)}%</b></span><span>${t("Balik modal", "Payback")} <b>${cash > 0 ? fmt(k / cash, 1) + t(" tahun", " years") : t("Tidak tercapai", "None")}</b></span>`;
         let msg;
         if (n) {
           const occ = pc(Math.ceil((need * 1000) / (n * 0.92 * price)) / 10),
@@ -1184,7 +1187,7 @@
         $("hint").innerHTML =
           `<b>${t("Untuk menyamai", "To match")} ${ref}</b><div>${msg}</div>`;
         $("feedback").textContent =
-          `${t("Omzet", "Revenue")} ${jt(revenue)} · ${t("Biaya", "Costs")} ${jt(costs)} · ${t("Laba", "Profit")} ${jt(cash)} · Margin ${revenue ? fmt((100 * cash) / revenue) + "%" : "—"} · ROI ${fmt((cash / k) * 100)}%`;
+          `${t("Per bulan", "Monthly")}: ${t("omzet", "revenue")} ${monthly(revenue)} · ${t("biaya", "costs")} ${monthly(costs)} · ${t("laba", "profit")} ${monthly(cash)} · Margin ${margin} · ${t("ROI tahunan", "Annual ROI")} ${fmt((cash / k) * 100)}%`;
         syncUrl();
       }
       load(params);

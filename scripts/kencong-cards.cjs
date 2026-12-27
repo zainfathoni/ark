@@ -34,8 +34,19 @@ const { deflateSync } = require("node:zlib");
             multi: en ? "Shared court" : "Serbaguna",
             default: en ? "Land options" : "Pilihan lahan",
           }[plan];
-          text(title, 26, 98, 37, "white");
-          text("25 × 12 m    /    300 m²", 28, 142, 18, "#cbe6ed");
+          text(title, 26, generic ? 98 : 78, 37, "white");
+          if (generic) text("25 × 12 m    /    300 m²", 28, 142, 18, "#cbe6ed");
+          else {
+            text(
+              en ? "Monthly pre-tax profit" : "Laba bulanan sebelum pajak",
+              28,
+              106,
+              16,
+              "#82e6cd",
+            );
+            rect(28, 115, 244, 44, "white");
+            text("Rp", 38, 145, 23);
+          }
           rect(315, 30, 250, 120, "#a8dacb");
           if (plan.startsWith("kos") || generic) {
             const n = plan === "kos6" ? 6 : 8;

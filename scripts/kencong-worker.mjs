@@ -65,6 +65,9 @@ function scenario(q) {
     fmt(k),
     fmt((cash / k) * 100),
     cash > 0 ? fmt(k / cash, 1) : "-",
+    ((cash * 1e6) / 12).toLocaleString(en ? "en-US" : "id-ID", {
+      maximumFractionDigits: 0,
+    }),
   ];
   const title = ["Kos 8 kamar", "Kos 6 kamar", "Padel", "Lapangan serbaguna"];
   const label = (en ? ["8 rooms", "6 rooms", "Padel", "Shared court"] : title)[
@@ -81,7 +84,7 @@ function scenario(q) {
     plan,
     values,
     label,
-    id: JSON.stringify([1, lang, plan, ...values]),
+    id: JSON.stringify([2, lang, plan, ...values]),
   };
 }
 
@@ -91,12 +94,13 @@ function png(template, values) {
     stride = 1801;
   if (raw.length !== stride * 345) throw Error("Invalid template");
   values.forEach((value, col) => {
-    let x = 28 + 185 * col;
+    const top = col === 3 ? 122 : 228;
+    let x = col === 3 ? 74 : 28 + 185 * col;
     for (const ch of value) {
       const glyph = "0123456789.,-".indexOf(ch);
       for (let y = 0; y < 30; y++) {
         const src = (315 + y) * stride + 1 + glyph * 48;
-        raw.copy(raw, (228 + y) * stride + 1 + x * 3, src, src + 48);
+        raw.copy(raw, (top + y) * stride + 1 + x * 3, src, src + 48);
       }
       x += glyph < 10 ? 15 : 9;
     }
@@ -142,7 +146,7 @@ async function image(db, s) {
     .bind(s.id)
     .run();
   if (!slot.meta.changes) return;
-  const res = await fetch(`${ark}-${s.lang}-${s.plan}.bin`);
+  const res = await fetch(`${ark}-${s.lang}-${s.plan}.bin?card=2`);
   if (!res.ok) throw Error("Template unavailable");
   const bytes = png(new Uint8Array(await res.arrayBuffer()), s.values);
   await db
@@ -164,13 +168,13 @@ export default {
     const s = scenario(u.searchParams);
     if (!s) return new Response(null, { status: 400 });
     if (u.pathname === "/kencong") {
-      const query = s.query.replaceAll("&", "&amp;");
+      const query = s.query.replaceAll("&", "&amp;") + "&amp;card=2";
       const target = ark + ".html?" + query;
       const desc =
         s.lang === "en"
           ? "Investment scenario · Adjust costs, price and demand."
           : "Simulasi investasi · Ubah modal, tarif dan permintaan.";
-      const title = `Kencong · ${s.label} · ROI ${s.values[1]}%`;
+      const title = `Kencong · ${s.label} · ${s.lang === "en" ? "Monthly profit" : "Laba bulanan"} Rp${s.values[3]} · ROI ${s.values[1]}%`;
       return new Response(
         `<!doctype html><html lang="${s.lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${host}?${query}"><meta property="og:image" content="${host}.png?${query}"><meta property="og:image:width" content="600"><meta property="og:image:height" content="315"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><a href="${target}">${title}</a><script>location.replace(document.querySelector('a').href)</script></html>`,
         {
