@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Simulasi lahan Kencong: kos, lapangan dan lapak</title>
+    <meta name="viz-author" content="Amp ⚡" />
+    <meta name="viz-date" content="2026-12-28" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #161919);
+        --ink: light-dark(#182a33, #edf4f5);
+        --dim: light-dark(#526470, #b0bec5);
+        --line: light-dark(#d7dfe2, #404c52);
+        --soft: light-dark(#f1f5f7, #222c32);
+        --blue: light-dark(#1558ae, #93c2ff);
+        --tint: light-dark(#dceaff, #243e61);
+        --warn: light-dark(#a33e16, #ffb28f);
+        --sand: light-dark(#f9e4c6, #543b28);
+        --land: light-dark(#e1eee5, #263e35);
+        --green: light-dark(#20614d, #99dbc1);
+        accent-color: var(--blue);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1100px;
+        padding: 24px clamp(15px, 4vw, 42px) 60px;
+        margin: auto;
+      }
+      header,
+      .row,
+      label,
+      .caption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 10px;
+      }
+      small,
+      .note,
+      summary,
+      header,
+      nav {
+        font-size: 13px;
+        color: var(--dim);
+      }
+      h1 {
+        font-size: clamp(23px, 3vw, 32px);
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+        margin: 20px 0 6px;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 6px 0 12px;
+      }
+      a,
+      summary,
+      output {
+        color: var(--blue);
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button,
+      select {
+        min-height: 42px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        border-radius: 7px;
+        padding: 6px 10px;
+      }
+      button {
+        font-size: 13px;
+      }
+      nav {
+        display: flex;
+        margin: 18px 0;
+        gap: 4px;
+        background: var(--soft);
+        padding: 4px;
+        border-radius: 10px;
+      }
+      nav a {
+        display: grid;
+        place-items: center;
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        min-height: 44px;
+        color: var(--dim);
+        font-weight: 600;
+        border-radius: 7px;
+        line-height: 1.2;
+        padding: 3px;
+      }
+      nav a[aria-current] {
+        background: var(--blue);
+        color: var(--bg);
+      }
+      :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 32px;
+      }
+      .grid > * {
+        min-width: 0;
+      }
+      svg {
+        width: 100%;
+        display: block;
+        margin: 8px 0;
+        font: 600 18px system-ui;
+        fill: var(--ink);
+        text-anchor: middle;
+      }
+      svg path,
+      svg rect,
+      svg circle {
+        stroke-width: 1.5;
+      }
+      svg .room {
+        fill: var(--tint);
+        stroke: var(--blue);
+      }
+      svg .label {
+        fill: var(--blue);
+      }
+      .caption {
+        font-size: 13px;
+        color: var(--dim);
+      }
+      .caption b {
+        color: var(--ink);
+      }
+      .bars {
+        margin-top: 16px;
+      }
+      .bar {
+        min-height: 8px;
+        margin: 5px 0 12px;
+        position: relative;
+        background: var(--soft);
+      }
+      .bar i {
+        position: absolute;
+        height: 100%;
+        background: var(--dim);
+      }
+      .bar:first-of-type i,
+      .bars .chosen {
+        background: var(--blue);
+      }
+      .bar:after {
+        content: "";
+        position: absolute;
+        left: var(--zero);
+        border-left: 1px solid var(--ink);
+        inset-block: -2px;
+      }
+      .row {
+        font-size: 14px;
+      }
+      .result {
+        color: var(--blue);
+        font-weight: 650;
+      }
+      .loss {
+        color: var(--warn);
+      }
+      .rule,
+      details {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        padding: 4px 0;
+      }
+      input {
+        width: 100%;
+        margin: 0;
+        height: 36px;
+      }
+      output {
+        font-weight: 600;
+        text-align: right;
+      }
+      label {
+        font-size: 14px;
+      }
+      select {
+        width: 100%;
+        margin: 6px 0 14px;
+        font-size: 16px;
+      }
+      #hint {
+        padding: 12px 14px;
+        background: var(--soft);
+        border-left: 3px solid var(--blue);
+        margin-top: 12px;
+      }
+      #hint p:last-child {
+        margin-bottom: 0;
+      }
+      #costs {
+        margin: 12px 0;
+      }
+      .stat {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 20px;
+      }
+      #intro {
+        color: var(--dim);
+      }
+      #planNote {
+        font-size: 14px;
+      }
+      #inputs {
+        margin-top: 12px;
+      }
+      details p {
+        max-width: 75ch;
+      }
+      #meter {
+        display: flex;
+        gap: 3px;
+        margin: 10px 0;
+      }
+      #meter i {
+        flex: 1;
+        height: 20px;
+        background: var(--line);
+      }
+      #meter .busy {
+        background: var(--blue);
+      }
+      @supports not (accent-color: auto) {
+        input[type="range"] {
+          appearance: none;
+          background: transparent;
+        }
+        input::-webkit-slider-runnable-track {
+          height: 6px;
+          background: linear-gradient(
+            to right,
+            var(--blue) var(--pct),
+            var(--dim) var(--pct)
+          );
+        }
+        input::-webkit-slider-thumb {
+          appearance: none;
+          background: var(--blue);
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          margin-top: -7px;
+        }
+        input::-moz-range-thumb {
+          background: var(--blue);
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+        }
+        input::-moz-range-track {
+          background: var(--dim);
+          height: 6px;
+        }
+        input::-moz-range-progress {
+          background: var(--blue);
+          height: 6px;
+        }
+      }
+      @media (max-width: 760px) {
+        main {
+          padding-top: 12px;
+        }
+        .grid {
+          display: block;
+        }
+        aside {
+          border-top: 1px solid var(--line);
+          padding-top: 16px;
+          margin-top: 18px;
+        }
+        nav {
+          margin: 12px 0;
+        }
+        nav a {
+          font-size: 12px;
+        }
+        h1 {
+          margin-top: 14px;
+        }
+        .caption {
+          font-size: 12px;
+        }
+        input {
+          height: 44px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>Kencong · Jember &nbsp; / &nbsp; 300 m²</b
+        ><button id="reset">Atur ulang</button>
+      </header>
+      <h1 id="title"></h1>
+      <div id="intro"></div>
+      <nav aria-label="Pilih penggunaan lahan"></nav>
+      <section class="grid" id="simulasi">
+        <div>
+          <div class="caption">
+            <b id="name"></b><span>Sketsa konsep · bukan izin bangun</span>
+          </div>
+          <svg viewBox="0 0 550 304" role="img" aria-labelledby="planTitle">
+            <title id="planTitle"></title>
+            <defs>
+              <pattern
+                id="grid"
+                width="20"
+                height="20"
+                patternUnits="userSpaceOnUse"
+              >
+                <path d="M20 0H0V20" stroke="var(--line)" fill="none" />
+              </pattern>
+            </defs>
+            <rect x="10" y="0" width="500" height="32" fill="var(--soft)" />
+            <text x="260" y="22">↑ Utara · Jalan sepanjang 25 m</text>
+            <g transform="translate(10 40)">
+              <rect width="500" height="240" fill="url(#grid)" />
+              <g id="drawing"></g>
+              <rect width="500" height="240" fill="none" stroke="var(--ink)" />
+              <text transform="translate(525 120) rotate(90)">12 m</text>
+            </g>
+            <path d="M10 286v8h100v-8" fill="none" stroke="var(--ink)" />
+            <text x="136" y="300">5 m</text>
+          </svg>
+          <p id="planNote"></p>
+          <div class="rule">
+            <h2>Arus kas per tahun</h2>
+            <div id="bars" class="bars"></div>
+            <div id="stats" class="stat"></div>
+            <div id="hint" aria-live="polite"></div>
+          </div>
+        </div>
+        <aside>
+          <h2>Uji asumsi</h2>
+          <div class="note">
+            Geser untuk menghitung ulang. Harga dan permintaan di lokasi belum
+            terverifikasi.
+          </div>
+          <div id="inputs"></div>
+          <div class="rule">
+            <label for="rate">Alternatif untuk modal yang sama</label
+            ><select id="rate">
+              <option value="0.0621">ORI030T3 · 6,21% neto</option>
+              <option value="0.024">Deposito BCA · 2,40% neto</option>
+            </select>
+            <div id="lease"></div>
+            <p class="note">
+              Geser sewa ke nol jika lahan akan kosong. Semua pilihan memakai
+              asumsi sewa yang sama.
+            </p>
+          </div>
+          <div id="costs" class="note"></div>
+        </aside>
+      </section>
+      <details>
+        <summary>Bukti pasar dan batas data · Desember 2026</summary>
+        <p>
+          <b>Kos.</b> Dua kampus Universitas Al-Falah As-Sunniyah dan lima
+          lokasi kos ditemukan di Kencong. Belum ada bukti tarif yang
+          benar-benar dibayar atau tingkat hunian tahunan. Cek 5–10 kos sejenis,
+          jarak ke kampus, tagihan dan kamar kosong selama 12 bulan.
+        </p>
+        <p>
+          <b>Padel.</b> AYO, 28 Desember 2026 pukul 04.08 WIB. Enam tempat di
+          Kabupaten Jember, 11 lapangan. Dari 184 jam hari Senin, 20 ditandai
+          dipesan. Semuanya pukul 18–22.
+        </p>
+        <div id="meter" aria-hidden="true"></div>
+        <b>20 dari 44 jam malam (45,5%)</b> · 0 dari 140 jam lain. Ini satu
+        pengamatan, bukan bukti pembayaran atau permintaan di Kencong. United
+        Jember memasang Rp175–200 ribu/jam untuk padel dan Rp35–40 ribu untuk
+        bulu tangkis.
+        <p>
+          <b>Lapak.</b> Penjualan saat karnaval tidak mewakili hari biasa.
+          Hitung pengunjung yang bisa berhenti dengan aman selama dua minggu.
+          Parkir perlu bukti kekurangan tempat. Gudang perlu calon penyewa dan
+          ruang bongkar muat.
+        </p>
+      </details>
+      <details>
+        <summary>Cara menghitung dan risiko yang belum masuk</summary>
+        <p>
+          Kas usaha = penerimaan setelah biaya variabel dikurangi biaya tetap.
+          Imbal hasil = kas tahunan dibagi modal awal. Balik modal sederhana
+          tidak memasukkan bunga, nilai jual, sewa yang hilang atau perubahan
+          harga. Perbandingan memakai kas usaha sebelum pajak dan sebelum upah
+          pemilik, sedangkan bunga sudah setelah pajak. Ini menguntungkan usaha
+          dalam simulasi.
+        </p>
+        <p>
+          BCA Deposito Berjangka 12 bulan: 3% dikurangi pajak 20%. ORI030T3:
+          kupon 6,90% dikurangi pajak 10% dari nilai nominal hingga 15 Juli
+          2029. Penawaran awal sudah tutup. Periksa harga pasar dan imbal hasil
+          saat membeli. Angka ini bukan jaminan jangka panjang.
+        </p>
+        <p>
+          Untuk lapangan, uji lima tahun memakai biaya modal 1% per bulan,
+          ilustrasi pajak 10% dalam tarif, dan 80% pesanan terlaksana serta
+          dibayar. Uji ini berbeda dari perbandingan kas tahunan. Jangan
+          menjumlahkan pendapatan dua kegiatan pada jam yang sama.
+        </p>
+        <p>
+          Pastikan batas, sempadan, izin, banjir, saluran air, septic tank,
+          akses pemadam, kebisingan, dan parkir sebelum membangun. Minta dua
+          penawaran sewa dan dua RAB lengkap. Denah hanya menguji luas, bukan
+          gambar arsitektur.
+        </p>
+      </details>
+      <p class="note">
+        Sumber: studi Kencong, RAB Alpha Trion, Diro Karya, Ultimate Sport, AYO,
+        BCA dan Kementerian Keuangan RI. Simulasi ini tidak menyimpan perubahan
+        setelah halaman dimuat ulang.
+      </p>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        fmt = (x, d = 2) =>
+          x.toLocaleString("id-ID", { maximumFractionDigits: d }),
+        jt = (x) => "Rp" + fmt(x) + " jt",
+        rb = (x) => "Rp" + fmt(x) + " rb",
+        pc = (x) => fmt(x, 1) + "%",
+        repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
+      const plans = {
+        kos8: ["Kos 8", "Kos 8 kamar", 8, 500, 85, 659, 1],
+        kos6: ["Kos 6", "Kos 6 kamar", 6, 500, 85, 494.25, 1],
+        padel: ["Padel", "Padel ganda", 0, 150, 2, 390, 5],
+        multi: ["Serbaguna", "Lapangan serbaguna", 0, 50, 2, 120, 2],
+        lapak: ["Lapak", "4 lapak sementara", 0, 25, 75, 0, 0.5],
+      };
+      let key,
+        state,
+        lease = 1;
+      const nav = document.querySelector("nav");
+      nav.innerHTML = Object.entries(plans)
+        .map(([k, v]) => `<a href="#${k}">${v[0]}</a>`)
+        .join("");
+      $("meter").innerHTML = repeat(
+        44,
+        (i) => `<i class="${i < 20 ? "busy" : ""}"></i>`,
+      );
+      function draw(n) {
+        let art, note;
+        if (n) {
+          const x = (500 - n * 60) / 2;
+          art =
+            `<rect width="500" height="115" fill="var(--land)"/><text x="250" y="44">Akses · parkir · sanitasi</text><text x="250" y="75">Sisa ${300 - 15 * n} m²</text><g transform="translate(${x} 130)">` +
+            repeat(
+              n,
+              (i) =>
+                `<g transform="translate(${60 * i} 0)"><rect width="60" height="100" class="room"/><path d="M6 95V41H32V95Z M6 80H32 M60 57H38V100 M0 15H60" fill="none" stroke="var(--blue)"/><text x="30" y="36">${i + 1}</text></g>`,
+            ) +
+            `</g>`;
+          note = `${n} modul 3 × 5 m termasuk alokasi sirkulasi dan kamar mandi. Sisa lahan tersebar. ${n === 8 ? "Deret 24 m menyisakan total 1 m di kedua ujung." : "Deret 18 m memberi ruang lebih di ujung."} Loket laundry perlu akses terpisah. Tidak cukup untuk lapangan 210 m² beserta akses.`;
+        } else if (key === "lapak") {
+          art =
+            `<rect width="500" height="240" fill="var(--land)"/>` +
+            repeat(
+              4,
+              (i) =>
+                `<g transform="translate(${30 + i * 110} 36)"><rect width="60" height="60" fill="var(--sand)" stroke="var(--warn)"/><path d="M0 14H60" stroke="var(--warn)"/><text x="30" y="46">${i + 1}</text></g>`,
+            ) +
+            `<text x="250" y="155">Area bersama · 264 m²</text><text x="250" y="189">Antrean, akses dan parkir</text>`;
+          note =
+            "Empat tenda 3 × 3 m di seluruh tapak, tanpa lapangan. Uji selama 20 hari biasa. Sisakan akses dan tempat sampah. Jangan mengandalkan badan jalan.";
+        } else {
+          let p = key === "padel",
+            x = p ? 92 : 100,
+            y = p ? 32 : 30;
+          art = `<rect width="500" height="240" fill="var(--land)"/><text x="300" y="22">Jalur ${p ? "1,6" : "1,5"} m</text><rect x="${x}" y="${y}" width="${500 - x}" height="${240 - y}" class="room"/><g transform="translate(${p ? 96 : 166} ${p ? 36 : 74}) scale(${p ? 1 : 0.67} ${p ? 1 : 0.61})"><rect width="400" height="200" fill="none" stroke="var(--blue)"/><path d="M200 0V200 ${p ? "M61 0V200 M339 0V200 M61 100H339" : "M136 0V200 M264 0V200 M0 100H136 M264 100H400"}" stroke="var(--blue)" fill="none"/></g><rect x="10" y="50" width="70" height="68" fill="var(--sand)" stroke="var(--warn)"/><text x="45" y="91">${p ? "Servis" : "Lapak"}</text><text x="48" y="178">${p ? "4,6" : "5"} m</text>`;
+          note = p
+            ? "Area main 20 × 10 m. Dinding asumsi 20 cm per sisi. Jalur utara harus bebas. Tanpa ruang bermain di luar dinding. Toilet, gerbang, parkir dan atap belum masuk RAB."
+            : "Area bebas 20 × 10,5 m. Pagi: kelas senam. Sore: latihan basket. Malam: pickleball. Satu kegiatan per waktu. Lapak di sisi barat bisa buka bersamaan jika antrean aman. Bulu tangkis perlu lantai dan kendali angin tersendiri.";
+        }
+        $("drawing").innerHTML = art;
+        $("planNote").textContent = note;
+        $("planTitle").textContent = plans[key][1] + ". " + note;
+      }
+      function slider(parent, id, label, min, max, step, val, format, apply) {
+        const box = document.createElement("div");
+        box.innerHTML = `<label for="${id}">${label}<output for="${id}"></output></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">`;
+        $(parent).append(box);
+        const el = $(id);
+        function sync() {
+          const v = +el.value;
+          box.querySelector("output").textContent = format(v);
+          el.setAttribute("aria-valuetext", format(v));
+          el.style.setProperty("--pct", ((v - min) / (max - min)) * 100 + "%");
+        }
+        sync();
+        el.oninput = () => {
+          sync();
+          apply(+el.value);
+          calc();
+        };
+      }
+      function render() {
+        key = Object.hasOwn(plans, location.hash.slice(1))
+          ? location.hash.slice(1)
+          : "kos8";
+        for (const a of nav.children)
+          (a.toggleAttribute("aria-current", false),
+            a.hash === "#" + key && a.setAttribute("aria-current", "page"));
+        const [, name, n] = plans[key],
+          s = state[key],
+          stall = key === "lapak";
+        $("name").textContent = name;
+        draw(n);
+        $("inputs").replaceChildren();
+        $("lease").replaceChildren();
+        const add = (i, label, min, max, step, format) =>
+          slider(
+            "inputs",
+            "s" + i,
+            label,
+            min,
+            max,
+            step,
+            s[i],
+            format,
+            (v) => (s[i] = v),
+          );
+        add(
+          0,
+          n
+            ? "Sewa per kamar/bulan"
+            : stall
+              ? "Tarif per lapak/hari"
+              : "Tarif per jam",
+          n ? 200 : stall ? 5 : key === "padel" ? 50 : 20,
+          n ? 1500 : stall ? 100 : key === "padel" ? 300 : 150,
+          5,
+          rb,
+        );
+        if (n || stall)
+          add(
+            1,
+            stall ? "Hari lapak terbayar" : "Hunian terbayar",
+            0,
+            100,
+            1,
+            pc,
+          );
+        else
+          add(1, "Jam dibayar per hari", 0, 10, 0.25, (v) => fmt(v) + " jam");
+        add(
+          2,
+          "Modal awal",
+          stall ? 0 : 25,
+          stall ? 50 : 1200,
+          stall ? 1 : 0.25,
+          jt,
+        );
+        add(3, "Biaya tetap/bulan", 0, 10, 0.1, jt);
+        if (key === "multi") add(4, "Tambahan neto lapak/bulan", 0, 3, 0.1, jt);
+        slider(
+          "lease",
+          "sewa",
+          "Sewa tanah neto/bulan",
+          0,
+          4,
+          0.1,
+          lease,
+          jt,
+          (v) => (lease = v),
+        );
+        $("costs").textContent = n
+          ? "Cadangan perbaikan 8% dari sewa masuk. Listrik kamar dibayar penghuni. Modal dasar belum termasuk pekerjaan luar dan izin."
+          : stall
+            ? "Modal nol mengandaikan tenda milik pedagang. Ubah modal jika membeli peralatan. Jangan hitung omzet pedagang sebagai sewa."
+            : `26 hari buka per bulan. Biaya variabel ${rb(key === "padel" ? 20 : 5)}/jam. ${key === "multi" ? "Masukkan hanya tambahan pendapatan yang bergantung pada lapangan." : "RAB tembok tanpa kaca dan tanpa atap."}`;
+        calc();
+      }
+      function calc() {
+        let [price, use, k, f, extra] = state[key],
+          n = plans[key][2],
+          stall = key === "lapak",
+          r = +$("rate").value,
+          v = key === "padel" ? 20 : 5;
+        const cash =
+            12 *
+            ((n
+              ? (n * 0.92 * price * use) / 100000
+              : stall
+                ? (80 * price * use) / 100000
+                : (26 * use * (price - v)) / 1000) -
+              f +
+              extra),
+          target = 12 * lease + k * r,
+          diff = cash - target,
+          need = (target / 12 + f - extra) * 1000;
+        const ref = k
+          ? (r === 0.024 ? "deposito" : "ORI") + (lease ? " + sewa" : "")
+          : "sewa tanah";
+        $("title").textContent =
+          plans[key][1] +
+          (Math.abs(diff) < 0.005
+            ? " setara dengan "
+            : ` ${jt(Math.abs(diff))} ${diff < 0 ? "di bawah" : "di atas"} `) +
+          ref;
+        $("intro").textContent =
+          "Selisih per tahun berdasarkan asumsi, bukan proyeksi pendapatan. Pilih denah untuk membandingkan.";
+        const rows = [
+          [plans[key][1], cash],
+          ["Sewa tanah + deposito", 12 * lease + k * 0.024],
+          ["Sewa tanah + ORI", 12 * lease + k * 0.0621],
+        ];
+        if (!k) rows.splice(1, 2, ["Sewa tanah", 12 * lease]);
+        let lo = Math.min(0, cash),
+          span = Math.max(0, ...rows.map((a) => a[1])) - lo || 1;
+        $("bars").innerHTML = rows
+          .map(
+            ([a, b], i) =>
+              `<div class="row"><span>${a}</span><b>${jt(b)}</b></div><div class="bar" style="--zero:${(-lo / span) * 100}%"><i class="${i ? "" : "chosen"}" style="left:${((Math.min(0, b) - lo) / span) * 100}%;width:${(Math.abs(b) / span) * 100}%"></i></div>`,
+          )
+          .join("");
+        $("stats").innerHTML = k
+          ? `<span>Hasil <b>${pc((cash / k) * 100)}</b></span><span>Balik modal <b>${cash > 0 ? fmt(k / cash, 1) + " tahun" : "tidak tercapai"}</b></span>`
+          : "Tanpa modal awal, persentase hasil tidak berlaku.";
+        let msg;
+        if (n) {
+          let occ = (need / (n * 0.92 * price)) * 100;
+          msg = `${use ? "Sewa minimum <b>" + rb(Math.ceil(need / ((n * 0.92 * use) / 100))) + "</b> per kamar pada hunian " + pc(use) + "." : "Tanpa penghuni, sewa tidak menghasilkan kas."} Pada tarif ${rb(price)}, perlu hunian <b>${fmt(Math.ceil(occ * 10) / 10, 1)}%</b>. ${occ > 100 ? "Bahkan semua kamar terisi belum cukup." : ""}`;
+        } else if (stall) {
+          const days = Math.ceil(need / price - 1e-9);
+          msg = `Perlu <b>${days} dari 80 hari-lapak</b> untuk menyamai alternatif. ${days > 80 ? "Kapasitas tidak cukup." : "Satu hari-lapak berarti satu pedagang menyewa satu hari."}`;
+        } else {
+          const h = Math.max(
+            0,
+            Math.ceil(
+              ((k / ((1 - 1.01 ** -60) / 0.01) + f + lease - extra) * 1000) /
+                (0.8 * (price / 1.1 - v)),
+            ),
+          );
+          msg = `Untuk menyamai alternatif: <b>${fmt(Math.max(0, Math.ceil((need / (price - v) / 26) * 100) / 100))} jam dibayar/hari</b>.<p>Uji terpisah untuk balik modal 5 tahun: <b>${h} jam pesanan/bulan</b>. Kapasitas malam 104 jam. ${h > 104 ? "Perlu " + (h - 104) + " jam lagi di luar malam." : "Belum ada bukti pesanan rutin."}</p>`;
+        }
+        $("hint").innerHTML =
+          `<b class="${diff < -0.005 ? "loss" : "result"}">${Math.abs(diff) < 0.005 ? "Setara" : diff < 0 ? "Belum menyamai" : "Melebihi"} ${ref}</b><p>${msg}</p>`;
+      }
+      function reset() {
+        state = Object.fromEntries(
+          Object.entries(plans).map(([k, a]) => [k, [...a.slice(3), 0]]),
+        );
+        lease = 1;
+        $("rate").selectedIndex = 0;
+        render();
+      }
+      $("reset").onclick = reset;
+      $("rate").onchange = calc;
+      onhashchange = render;
+      reset();
+    </script>
+  </body>
+</html>
