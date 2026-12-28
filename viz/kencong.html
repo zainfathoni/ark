@@ -499,6 +499,10 @@
         display: none;
       }
       @media (max-width: 760px) {
+        #compactOptions select {
+          padding-inline: 2px;
+          font-size: 14px;
+        }
         #jump {
           display: inline-block;
           margin-top: 6px;
@@ -555,6 +559,15 @@
       <div id="status" role="status"></div>
       <input readonly id="link" hidden aria-label="Permalink" />
       <h1 id="title"></h1>
+      <div id="compactOptions" hidden>
+        <div class="picks">
+          <select id="homes"></select
+          ><select id="size"></select
+          ><select id="limit"></select>
+        </div>
+        <p class="note" id="demandNote"></p>
+        <a id="master" href="kencong-plan.html"></a>
+      </div>
       <fieldset id="tables" hidden>
         <legend></legend>
         <div></div>
@@ -689,6 +702,7 @@
           "billiards",
           "home2",
           "home3",
+          "compact",
         ];
       let en = params.get("lang") === "en",
         key =
@@ -712,7 +726,10 @@
         billiards: [20, 3, 20, 4, 3, 13.96, 0, 4],
         home2: [750, 85, 20, 0.2],
         home3: [750, 85, 20, 0.2],
+        // Rent, occupancy, site extras, homes, footprint index, cost premium, demand cap.
+        compact: [650, 85, 20, 5, 1, 0, 5],
       };
+      const sizes = [24, 27.5, 30];
       const budgets = {},
         maxima = [10000, 10000, 20000, 6, 15000, 50];
       function fixedCost(k) {
@@ -720,31 +737,41 @@
         return (power + clean + other + staff * pay * (1 + extra / 100)) / 1000;
       }
       const bounds = (k) =>
-        k.startsWith("kos") || k.startsWith("home")
+        k === "compact"
           ? [
-              [200, k.startsWith("home") ? 2500 : 1500, 5],
+              [200, 2500, 5],
               [0, 100, 1],
               [0, 300, 1],
-              [0, 10, 0.1],
+              [3, 5, 1],
+              [0, 2, 1],
+              [0, 30, 1],
+              [3, 5, 1],
             ]
-          : k === "billiards"
+          : k.startsWith("kos") || k.startsWith("home")
             ? [
-                [10, 60, 1],
-                [0, 10, 0.25],
+                [200, k.startsWith("home") ? 2500 : 1500, 5],
+                [0, 100, 1],
                 [0, 300, 1],
-                [0, 20, 0.1],
-                [0, 50, 0.1],
-                [5, 50, 0.01],
-                [0, 600, 1],
-                [2, 6, 1],
-              ]
-            : [
-                [k === "padel" ? 50 : 20, k === "padel" ? 300 : 150, 5],
-                [0, 10, 0.25],
-                [25, 1200, 0.25],
                 [0, 10, 0.1],
-                [0, 50, 0.1],
-              ];
+              ]
+            : k === "billiards"
+              ? [
+                  [10, 60, 1],
+                  [0, 10, 0.25],
+                  [0, 300, 1],
+                  [0, 20, 0.1],
+                  [0, 50, 0.1],
+                  [5, 50, 0.01],
+                  [0, 600, 1],
+                  [2, 6, 1],
+                ]
+              : [
+                  [k === "padel" ? 50 : 20, k === "padel" ? 300 : 150, 5],
+                  [0, 10, 0.25],
+                  [25, 1200, 0.25],
+                  [0, 10, 0.1],
+                  [0, 50, 0.1],
+                ];
       function valid(raw, [low, high, step], fallback) {
         let x = Number(raw);
         return raw &&
@@ -779,8 +806,18 @@
                   ? [500, 500, 1000, 0]
                   : [500, 500, 722, 1];
           const base =
-            total === defaults[k][3] * 1000 ? split : [0, 0, total, 0];
-          const raw = q.get("o" + keys.indexOf(k))?.split(",");
+            k === "compact"
+              ? [50, 50, 50 * (state[k][3] - 1), 0]
+              : total === defaults[k][3] * 1000
+                ? split
+                : [0, 0, total, 0];
+          const encoded = q.get("o" + keys.indexOf(k)) || "";
+          const raw = /^x[0-9a-z]{1,3}(,[0-9a-z]{1,3}){5}$/.test(encoded)
+            ? encoded
+                .slice(1)
+                .split(",")
+                .map((x) => String(parseInt(x, 36)))
+            : encoded.split(",");
           budgets[k] = [...base, 3278, 0];
           if (
             raw?.length === 6 &&
@@ -802,7 +839,11 @@
         });
         for (const k of keys) {
           q.set(k, state[k].join(","));
-          q.set("o" + keys.indexOf(k), budgets[k].join(","));
+          // Keep even the largest set of eight budgets below the 512-byte WAF limit.
+          q.set(
+            "o" + keys.indexOf(k),
+            "x" + budgets[k].map((v) => v.toString(36)).join(","),
+          );
         }
         return "?" + q.toString().replaceAll("%2C", ",");
       }
@@ -874,7 +915,21 @@
       );
       function draw(n) {
         let art, note;
-        if (key.startsWith("home")) {
+        if (key === "compact") {
+          const area = sizes[state.compact[4]],
+            h = area * 4;
+          art =
+            `<rect width="500" height="240" fill="var(--land)"/>` +
+            repeat(
+              5,
+              (i) =>
+                `<g transform="translate(${100 * i} 0)"><rect width="100" height="240" stroke="var(--ink)" fill="none"/>${i >= n ? '<text x="50" y="125">60 m²</text>' : `<rect width="100" height="60" fill="var(--sand)" stroke="var(--ink)"/><text x="50" y="37">${i + 1}</text><rect y="60" width="100" height="${h}" class="room"/><path d="M50 60V${h + 20}H0 M30 ${h + 20}v40" stroke="var(--blue)" fill="none"/><text x="50" y="${(h + 300) / 2}">${fmt(9 - area / 5)} m</text>`}</g>`,
+            );
+          note = t(
+            `5 kavling 5 × 12 m. Depan 3 m untuk motor, rumah satu kamar 5 × ${fmt(area / 5)} m, belakang ${fmt(9 - area / 5)} m. Sisa ${5 - n} kavling. Cek sempadan dan akses sanitasi.`,
+            `Five 5 × 12 m lots. Front 3 m for motorcycles, one-bedroom home 5 × ${fmt(area / 5)} m, rear ${fmt(9 - area / 5)} m. Unbuilt lots: ${5 - n}. Verify setbacks and septic access.`,
+          );
+        } else if (key.startsWith("home")) {
           art =
             `<rect width="500" height="240" fill="var(--land)"/><text x="250" y="42">${t("Akses bersama · parkir motor", "Shared access · motorcycle parking")}</text>` +
             repeat(
@@ -962,6 +1017,11 @@
           "Kencong: family homes, rooms, padel, billiards and a shared court",
         );
         plans = {
+          compact: [
+            t("Kompak", "Compact"),
+            `${state.compact[3]} × ${fmt(sizes[state.compact[4]])} m²`,
+            state.compact[3],
+          ],
           home2: [
             t("2 rumah", "2 homes"),
             t("2 paviliun", "2 family homes"),
@@ -988,7 +1048,8 @@
           plans.multi = ["Shared court", "Shared court", 0];
         }
         const [, name, n] = plans[key],
-          home = key.startsWith("home"),
+          compact = key === "compact",
+          home = compact || key.startsWith("home"),
           s = state[key],
           pool = key === "billiards",
           p = key === "padel";
@@ -1013,8 +1074,8 @@
           ),
           alternative: t("Bandingkan dengan", "Compare with"),
           dashboard: t(
-            "Bandingkan 12 skenario pasar ↗",
-            "Compare 12 market scenarios ↗",
+            "Bandingkan 15 skenario pasar ↗",
+            "Compare 15 market scenarios ↗",
           ),
           market: t("Bukti pasar di Jember", "Jember market evidence"),
           method: t("Rumus dan risiko", "Calculations and risks"),
@@ -1090,6 +1151,54 @@
           "Sesuaikan angka",
           "Fine-tune inputs",
         );
+        $("compactOptions").hidden = !compact;
+        if (compact) {
+          $("master").textContent = t(
+            "Denah lengkap · 5 × 27,5 m² ↗",
+            "Detailed plan · 5 × 27.5 m² ↗",
+          );
+          $("master").href =
+            "https://ark.zainf.dev/viz/kencong-plan.html?lang=" +
+            (en ? "en" : "id");
+          for (const [id, index, label, options] of [
+            [
+              "homes",
+              3,
+              t("Jumlah rumah", "Home count"),
+              [3, 4, 5].map((x) => [x, x + t(" rumah", " homes")]),
+            ],
+            [
+              "size",
+              4,
+              t("Luas per rumah", "Area per home"),
+              sizes.map((x, i) => [i, fmt(x) + " m²"]),
+            ],
+            [
+              "limit",
+              6,
+              t("Batas permintaan", "Demand cap"),
+              [
+                [5, t("Semua", "All")],
+                [3, t("Batas 3", "Cap 3")],
+                [4, t("Batas 4", "Cap 4")],
+              ],
+            ],
+          ]) {
+            const el = $(id);
+            el.setAttribute("aria-label", label);
+            el.innerHTML = options
+              .map(([v, text]) => `<option value="${v}">${text}</option>`)
+              .join("");
+            el.value = s[index];
+            el.onchange = () => {
+              if (index === 3 && budgets.compact[2] === 50 * (n - 1))
+                budgets.compact[2] = 50 * (+el.value - 1);
+              s[index] = +el.value;
+              render();
+              $(id).focus({ preventScroll: true });
+            };
+          }
+        }
         $("tables").hidden = !pool;
         if (pool) {
           $("tables").querySelector("legend").textContent = t(
@@ -1181,6 +1290,8 @@
           jt,
         );
         if (pool) add(6, t("Atap dan dinding baru", "New roof and walls"), jt);
+        if (compact)
+          add(5, t("Premi biaya rumah kecil", "Small-home cost premium"), pc);
         $("items").replaceChildren();
         $("staffNote").textContent = t(
           "Contoh rincian, bukan tagihan. Staf 0 = kelola sendiri tanpa upah. Acuan UMK Jember 2027 dibulatkan ke atas. Isi THR dan iuran sesuai kebutuhan.",
@@ -1270,7 +1381,7 @@
           (en ? "en" : "id");
         if (home)
           $("costNote").innerHTML +=
-            `<br><a href="https://kontraktorhandal.id/kontraktor-kencong-jember">Kencong</a>${t(": mulai Rp1,5 jt/m². Belum ada RAB untuk 36 m². Rp2 jt hanya untuk uji. Acuan standar RIM Jember Rp3,5–4,5 jt/m².", ": advertised from Rp1.5m/m². No quote for 36 m². Rp2m is a test. RIM Jember lists Rp3.5–4.5m/m² for standard homes.")}`;
+            `<br><a href="https://kontraktorhandal.id/kontraktor-kencong-jember">Kencong</a>${t(": mulai Rp1,5 jt/m². Belum ada RAB. Rp2 jt hanya untuk uji. Acuan standar RIM Jember Rp3,5–4,5 jt/m².", ": advertised from Rp1.5m/m². No site quote. Rp2m is a test. RIM Jember lists Rp3.5–4.5m/m² for standard homes.")}`;
         groups = [
           [
             n
@@ -1308,7 +1419,9 @@
                 : t("Tarif per jam", "Hourly price"),
             n
               ? home
-                ? [500, 750, 1000]
+                ? compact
+                  ? [600, 650, 700]
+                  : [500, 750, 1000]
                 : [350, 500, 700]
               : p
                 ? [100, 150, 200]
@@ -1348,18 +1461,25 @@
         calc();
       }
       function calc() {
-        const [price, use, initial, , v, table, roof, count = 1] = state[key],
+        const [price, demand, initial, , v, table, roof, count = 1] =
+            state[key],
           f = fixedCost(key),
-          home = key.startsWith("home"),
+          compact = key === "compact",
+          home = compact || key.startsWith("home"),
           pool = key === "billiards",
           n = plans[key][2],
+          use = compact ? (demand * Math.min(n, state.compact[6])) / n : demand,
+          area = compact ? sizes[state.compact[4]] : 36,
+          effectiveRate = compact
+            ? buildRate * (1 + state.compact[5] / 100)
+            : buildRate,
           r = +$("rate").value,
           k =
             initial +
             (pool
               ? count * table + roof
               : home
-                ? n * 36 * buildRate * 1.1
+                ? n * area * effectiveRate * 1.1
                 : n * (15 * buildRate * 1.1 + 4)),
           hours = 26 * use * 12 * count,
           revenue = n
@@ -1404,7 +1524,12 @@
             );
         if (home)
           $("budget").textContent =
-            `${n * 36} m² × ${jt(buildRate)} + 10% + ${jt(initial)} ${t("tambahan · tanpa perabot", "extras · unfurnished")}.`;
+            `${fmt(n * area)} m² × ${jt(effectiveRate)} + 10% + ${jt(initial)} ${t("tambahan · tanpa perabot", "extras · unfurnished")}.`;
+        if (compact)
+          $("demandNote").textContent = t(
+            `Permintaan: ${Math.min(n, state.compact[6])} × ${pc(demand)} = ${fmt((n * use) / 100)} rumah terisi. Batas 3 atau 4 menjaga jumlah penyewa saat menambah rumah.`,
+            `Demand: ${Math.min(n, state.compact[6])} × ${pc(demand)} = ${fmt((n * use) / 100)} occupied homes. Cap at 3 or 4 to hold tenant demand flat as you add homes.`,
+          );
         const ref = r === 0.024 ? t("deposito BCA", "BCA deposit") : "ORI",
           equal = Math.abs(diff) < 0.005;
         $("title").textContent =

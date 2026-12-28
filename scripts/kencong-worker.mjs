@@ -3,7 +3,16 @@ import { deflateSync, inflateSync } from "node:zlib";
 
 const ark = "https://ark.zainf.dev/viz/kencong";
 const host = "https://share.zainf.dev/kencong";
-const plans = ["kos8", "kos6", "padel", "multi", "billiards", "home2", "home3"];
+const plans = [
+  "kos8",
+  "kos6",
+  "padel",
+  "multi",
+  "billiards",
+  "home2",
+  "home3",
+  "compact",
+];
 const budgets = plans.map((_, i) => "o" + i);
 
 function scenario(q) {
@@ -20,7 +29,7 @@ function scenario(q) {
     return;
   for (const name of plans) {
     if (
-      (name === "billiards" || name.startsWith("home")) &&
+      (name === "billiards" || name.startsWith("home") || name === "compact") &&
       plan !== name &&
       !q.has(name)
     )
@@ -28,32 +37,43 @@ function scenario(q) {
     const raw = q.get(name) || "";
     if (!/^\d+(?:,\d+(?:\.\d{1,2})?){3,7}$/.test(raw)) return;
     if (name === "billiards" && raw.split(",").length < 7) return;
+    if (name === "compact" && raw.split(",").length !== 7) return;
     const limits =
-      name.startsWith("kos") || name.startsWith("home")
+      name === "compact"
         ? [
-            [200, name.startsWith("home") ? 2500 : 1500, 5],
+            [200, 2500, 5],
             [0, 100, 1],
             [0, 300, 1],
-            [0, 10, 0.1],
+            [3, 5, 1],
+            [0, 2, 1],
+            [0, 30, 1],
+            [3, 5, 1],
           ]
-        : name === "billiards"
+        : name.startsWith("kos") || name.startsWith("home")
           ? [
-              [10, 60, 1],
-              [0, 10, 0.25],
+              [200, name.startsWith("home") ? 2500 : 1500, 5],
+              [0, 100, 1],
               [0, 300, 1],
-              [0, 20, 0.1],
-              [0, 50, 0.1],
-              [5, 50, 0.01],
-              [0, 600, 1],
-              [2, 6, 1],
-            ]
-          : [
-              [name === "padel" ? 50 : 20, name === "padel" ? 300 : 150, 5],
-              [0, 10, 0.25],
-              [25, 1200, 0.25],
               [0, 10, 0.1],
-              [0, 50, 0.1],
-            ];
+            ]
+          : name === "billiards"
+            ? [
+                [10, 60, 1],
+                [0, 10, 0.25],
+                [0, 300, 1],
+                [0, 20, 0.1],
+                [0, 50, 0.1],
+                [5, 50, 0.01],
+                [0, 600, 1],
+                [2, 6, 1],
+              ]
+            : [
+                [name === "padel" ? 50 : 20, name === "padel" ? 300 : 150, 5],
+                [0, 10, 0.25],
+                [25, 1200, 0.25],
+                [0, 10, 0.1],
+                [0, 50, 0.1],
+              ];
     if (
       raw.split(",").length > limits.length ||
       raw.split(",").some((x, i) => {
@@ -65,6 +85,7 @@ function scenario(q) {
   }
   if (Math.abs(build * 20 - Math.round(build * 20)) > 1e-7) return;
   // Older court links used a fixed hourly cost and only stored four fields.
+  const inputs = q.get(plan).split(",").map(Number);
   const [
     price,
     use,
@@ -74,37 +95,52 @@ function scenario(q) {
     table,
     roof,
     count = 4,
-  ] = q.get(plan).split(",").map(Number);
-  let fixed = f;
+  ] = inputs;
+  const compact = plan === "compact";
+  const [, , , homes, size, premium, cap] = inputs;
+  const area = compact ? [24, 27.5, 30][size] : 36;
+  const rate = compact ? build * (1 + premium / 100) : build;
+  let fixed = compact ? (1 + homes) * 0.05 : f;
   for (const [i, key] of budgets.entries()) {
     if (!q.has(key)) continue;
     const raw = q.get(key);
-    if (!/^\d{1,5}(,\d{1,5}){5}$/.test(raw)) return;
-    const values = raw.split(",").map(Number);
+    const packed = /^x[0-9a-z]{1,3}(,[0-9a-z]{1,3}){5}$/.test(raw);
+    if (!packed && !/^\d{1,5}(,\d{1,5}){5}$/.test(raw)) return;
+    const values = packed
+      ? raw
+          .slice(1)
+          .split(",")
+          .map((x) => parseInt(x, 36))
+      : raw.split(",").map(Number);
     if (values.some((v, j) => v > [10000, 10000, 20000, 6, 15000, 50][j]))
       return;
     const [power, clean, other, staff, pay, extra] = values;
     if (plans[i] === plan)
       fixed = (power + clean + other + staff * pay * (1 + extra / 100)) / 1000;
   }
-  const home = plan.startsWith("home");
-  const n = home
-    ? Number(plan.at(-1))
-    : plan === "kos8"
-      ? 8
-      : plan === "kos6"
-        ? 6
-        : 0;
+  const home = compact || plan.startsWith("home");
+  const n = compact
+    ? homes
+    : home
+      ? Number(plan.at(-1))
+      : plan === "kos8"
+        ? 8
+        : plan === "kos6"
+          ? 6
+          : 0;
   const pool = plan === "billiards";
   const k =
     initial +
     (pool
       ? count * table + roof
       : home
-        ? n * 36 * build * 1.1
+        ? n * area * rate * 1.1
         : n * (15 * build * 1.1 + 4));
   const hours = 26 * use * 12 * (pool ? count : 1);
-  const revenue = n ? (12 * n * price * use) / 100000 : (hours * price) / 1000;
+  const occupancy = compact ? (use * Math.min(n, cap)) / n : use;
+  const revenue = n
+    ? (12 * n * price * occupancy) / 100000
+    : (hours * price) / 1000;
   const costs =
     12 * fixed + (n ? revenue * (home ? 0.18 : 0.08) : (hours * v) / 1000);
   const cash = Math.round((revenue - costs) * 1e6) / 1e6;
@@ -130,6 +166,7 @@ function scenario(q) {
     `Padel → Biliar · ${count} meja`,
     "2 paviliun",
     "3 paviliun",
+    `${n} rumah × ${fmt(area)} m²`,
   ];
   const label = (
     en
@@ -141,6 +178,7 @@ function scenario(q) {
           `Padel → Billiards · ${count} tables`,
           "2 family homes",
           "3 family homes",
+          `${n} homes × ${fmt(area)} m²`,
         ]
       : title
   )[plans.indexOf(plan)];
@@ -151,7 +189,7 @@ function scenario(q) {
   )
     .toString()
     .replaceAll("%2C", ",");
-  const variant = pool ? plan + count : plan;
+  const variant = compact ? `compact${n}-${size}` : pool ? plan + count : plan;
   return {
     query,
     lang,

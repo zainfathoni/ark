@@ -11,6 +11,7 @@ const { deflateSync } = require("node:zlib");
       "kos6",
       "home2",
       "home3",
+      ...[3, 4, 5].flatMap((n) => [0, 1, 2].map((i) => `compact${n}-${i}`)),
       "padel",
       "multi",
       "billiards2",
@@ -25,7 +26,10 @@ const { deflateSync } = require("node:zlib");
           const tables = variant.startsWith("billiards")
             ? Number(variant.at(-1))
             : 0;
-          const plan = tables ? "billiards" : variant;
+          const compact = variant.startsWith("compact");
+          const homes = Number(variant[7]),
+            area = [24, 27.5, 30][variant.at(-1)];
+          const plan = compact ? "compact" : tables ? "billiards" : variant;
           const en = lang === "en",
             generic = plan === "default";
           const c = document.createElement("canvas");
@@ -49,6 +53,7 @@ const { deflateSync } = require("node:zlib");
             kos6: en ? "6 rooms" : "Kos 6 kamar",
             home2: en ? "2 homes" : "2 paviliun",
             home3: en ? "3 homes" : "3 paviliun",
+            compact: `${homes} × ${String(area).replace(".", en ? "." : ",")} m²`,
             padel: "Padel",
             multi: en ? "Shared court" : "Serbaguna",
             billiards: en
@@ -60,7 +65,7 @@ const { deflateSync } = require("node:zlib");
           if (generic) text("25 × 12 m    /    300 m²", 28, 142, 18, "#cbe6ed");
           else {
             text(
-              plan.startsWith("home")
+              compact || plan.startsWith("home")
                 ? en
                   ? "Monthly after-tax profit"
                   : "Laba bulanan setelah PPh"
@@ -81,6 +86,15 @@ const { deflateSync } = require("node:zlib");
             for (let i = 0; i < n; i++)
               rect(441 - 15 * n + 30 * i, 91, 28, 50, "#15609b");
             text(en ? "Access" : "Akses", 418, 65, 14);
+          } else if (compact) {
+            for (let i = 0; i < 5; i++) {
+              const x = 315 + i * 50;
+              rect(x, 30, 1, 120, "#39645e");
+              if (i >= homes) continue;
+              rect(x + 1, 30, 49, 30, "#ffe4af");
+              rect(x + 1, 60, 49, area * 2, "#15609b");
+              text(String(i + 1), x + 20, 91, 16, "white");
+            }
           } else if (plan.startsWith("home")) {
             const n = Number(plan.at(-1));
             text(en ? "Access" : "Akses", 418, 55, 14);

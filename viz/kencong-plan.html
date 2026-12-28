@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viz-author" content="Amp ⚡">
+<meta name="viz-date" content="2026-12-28">
+<title>Kencong · Lima rumah kompak</title>
+<style>
+:root{--ink:#193d37;--accent:#9a4223;--rule:#b4bfb3;--paper:#faf9f3}
+body{margin:auto;max-inline-size:82rem;padding:0 4% 2rem;color:var(--ink);background:var(--paper);font:1rem/1.5 system-ui,sans-serif}
+nav,footer,h2{display:flex;align-items:center;gap:.5rem 1.3rem;flex-wrap:wrap}
+nav,footer{font-size:.89rem;border-block-end:1px solid var(--rule);padding-block:.65rem}
+a{color:inherit;text-underline-offset:.3em;padding-block:.5rem}a:hover{color:var(--accent)}
+nav a:last-child,footer span:last-child{margin-inline-start:auto}
+header{padding-block:1.6rem}
+small,b,footer{font:600 .8rem/1.4 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+h1{font:normal clamp(2.2rem,1.3rem + 3vw,4.4rem)/1.04 Georgia,serif;letter-spacing:-.045em;margin:.35rem 0 .7rem;text-wrap:balance}
+p{margin:0;max-inline-size:70ch}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(22rem,1fr);gap:2.5rem}
+h2{border-block-start:2px solid;padding-block:.8rem;font:normal 1.45rem Georgia,serif;margin:0}
+svg{display:block;inline-size:100%;block-size:auto;fill:currentColor;text-anchor:middle;font-weight:600}
+.detail{max-inline-size:29rem;margin:auto;font-size:24px}
+.dim{stroke:#58716a;stroke-width:2;fill:none}
+.labels{paint-order:stroke;stroke:#fffdf1;stroke-width:6;stroke-linejoin:round}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1.5rem 0}
+dl div,aside{border-block-start:1px solid var(--rule);padding-block-start:.75rem}
+dt{font-size:.9rem}dd{margin:0;font:normal clamp(1.35rem,1rem + 1.3vw,2.2rem) Georgia,serif}
+aside{margin-block-start:1.3rem}aside p{margin-block-start:.45rem}
+footer{border-block:1px solid var(--rule);margin-block-start:2rem}
+@media(max-width:66rem){main{grid-template-columns:100%;gap:2rem}aside{grid-column:1}}
+@media(max-width:36rem){nav{gap:.8rem}dl{margin:1rem 0}dt{font-size:.8rem}header{padding-block:1.2rem}}
+</style>
+</head>
+<body>
+<nav><a href="kencong.html?plan=compact&amp;build=2" data-en="← Simulator">← Simulasi</a><a href="kencong-market.html" data-en="Market study">Kajian pasar</a><a href="?lang=en" lang="en" id="language">English</a></nav>
+<header>
+<small data-en="Kencong / Concept only · Not for construction">Kencong / Konsep awal · Bukan gambar kerja</small>
+<h1 data-en="Five homes facing north">Lima rumah menghadap utara</h1>
+<p data-en="Each home opens onto the road. A central passage leads from the living room to a private laundry yard.">Setiap rumah punya akses langsung ke jalan. Selasar tengah menghubungkan ruang tamu dengan halaman cuci pribadi.</p>
+</header>
+<main>
+<section>
+<h2><b>01</b><span data-en="Site plan · 25 × 12 m">Rencana tapak · 25 × 12 m</span></h2>
+<svg viewBox="-50 -168 2730 1590" role="img" aria-labelledby="site">
+<title id="site" data-en="Five adjacent 5 by 12 metre lots. The north road runs across the bottom.">Lima kavling berdampingan berukuran 5 × 12 meter. Jalan di sisi utara berada di bawah.</title>
+<defs>
+<!-- One metre = 100 drawing units. The site and detail share the same geometry. -->
+<pattern id="boards" width="130" height="36" patternUnits="userSpaceOnUse"><rect width="130" height="36" fill="#f5e2c6"/><path d="M0 0H130M0 18H130M30 0V18M95 18V36" stroke="#dbbe9c" fill="none"/></pattern>
+<pattern id="tile" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" stroke="#a1bfbe" fill="#d7e7e3"/></pattern>
+<pattern id="brick" width="48" height="44" patternUnits="userSpaceOnUse"><rect width="48" height="44" fill="#e9e3d7"/><path d="M0 0H48M0 22H48M24 0V22M0 22V44" fill="none" stroke="#bcb6a9" stroke-width="2"/></pattern>
+<pattern id="grass" width="88" height="76" patternUnits="userSpaceOnUse"><rect width="88" height="76" fill="#d6e5b7"/><path d="M24 27l-4 -6m6 5v-8m3 9 4 -4m32 39 -3 -5m6 5 3 -6" fill="none" stroke="#9db680" stroke-width="2"/></pattern>
+<path id="leaf" d="M0 0Q-20 -19 0 -48Q20 -19 0 0" fill="#8baf69" stroke="#3d6749" stroke-width="1.8"/>
+<g id="plant"><circle cx="3" cy="5" r="43" fill="#436943" opacity=".45"/><g id="sprig"><use href="#leaf"/><use href="#leaf" transform="rotate(45)"/><use href="#leaf" transform="rotate(90)"/><use href="#leaf" transform="rotate(135)"/></g><use href="#sprig" transform="rotate(180)"/><g transform="rotate(22) scale(.62)"><use href="#sprig"/><use href="#sprig" transform="rotate(180)"/></g><circle r="7" fill="#eae8ac"/></g>
+<g id="hedge" stroke="#537453" stroke-width="2"><circle r="31" fill="#789960"/><circle cx="40" cy="-3" r="25" fill="#b1c580"/><circle cx="77" r="28" fill="#73996c"/><circle cx="115" cy="6" r="24" fill="#a1b96a"/><path d="M-16 4l11 -16 10 16m62 4 10 -20 12 10" fill="none"/></g>
+<g id="scooter" stroke="#293a39" stroke-width="3"><rect x="-8" y="-92" width="16" height="184" rx="7" fill="#354445"/><rect x="-23" y="-50" width="46" height="109" rx="15" fill="#8a9c99"/><rect x="-27" y="-83" width="54" height="98" rx="24" fill="#bb6241"/><rect x="-21" y="-73" width="42" height="80" rx="20" fill="#425354"/><path d="M-18 -36H18M-32 42L0 56 32 42" stroke-width="6" fill="none"/><ellipse cy="60" rx="24" ry="18" fill="#cb7451"/><ellipse cy="69" rx="14" ry="7" fill="#fff7dd"/></g>
+<g id="window" stroke="#254747" stroke-width="2"><rect y="-6" width="100" height="12" fill="#fbffff"/><path d="M0 0H100M50 -6V6"/></g>
+<g id="door" fill="none" stroke="#69533e"><path d="M0 0V80" stroke-width="5"/><path d="M0 80A80 80 0 0 0 80 0" stroke-width="1.8"/></g>
+<g id="lot" stroke="#58594f" stroke-width="2" stroke-linejoin="round">
+<rect width="500" height="1200" fill="url(#grass)" stroke-width="6"/>
+<use href="#hedge" x="87" y="37"/><use href="#hedge" x="326" y="36"/><use href="#hedge" transform="translate(464 50) rotate(90)"/><use href="#plant" x="55" y="55"/><use href="#plant" transform="translate(444 51) rotate(20)"/><use href="#plant" transform="translate(35 116) scale(.6)"/>
+<!-- Washer, stepping stones and drying rack -->
+<rect x="10" y="266" width="65" height="65" rx="5" fill="#fff"/><circle cx="42" cy="301" r="22" fill="#91acb1"/><path d="M17 274H67M22 279H28"/>
+<path d="M94 278h38v45H94zM149 272h40v47h-40zM207 281h38v46h-38z" fill="#eee5cf"/>
+<rect x="420" y="204" width="62" height="123" fill="#f8f1e0"/><path d="M430 204V327M440 204V327M450 204V327M460 204V327M470 204V327"/>
+<!-- Floor finishes -->
+<path fill="url(#boards)" d="M0 350H500V900H0Z"/><path fill="url(#tile)" d="M0 350H250V550H0ZM350 350H500V550H350Z"/>
+<path fill="url(#brick)" d="M0 900H280V1200H0Z"/><path fill="#efe7d8" d="M140 900H278V966H140ZM140 955H278"/>
+<use href="#scooter" transform="translate(74 1051) rotate(7)"/><use href="#hedge" x="325" y="1159"/><use href="#plant" x="439" y="1133"/><use href="#plant" transform="translate(315 942) scale(.64)"/><use href="#plant" x="444" y="959"/>
+<!-- Kitchen counter, hob, sink, fridge and breakfast bar -->
+<path d="M7 357H185V408H58V527H7Z" fill="#fff9eb"/><rect x="85" y="362" width="66" height="39" rx="5" fill="#cedbd8"/><path d="M125 362V401M132 370V393M139 370V393M104 357V377" stroke-width="3"/>
+<rect x="14" y="422" width="37" height="69" rx="3" fill="#667270"/><circle cx="32" cy="440" r="11"/><circle cx="32" cy="472" r="12"/>
+<rect x="185" y="358" width="57" height="58" fill="#e3e5df"/><path d="M191 410H237"/><g fill="#c99865"><circle cx="39" cy="585" r="17"/><circle cx="97" cy="585" r="17"/><rect x="6" y="522" width="134" height="46" rx="4"/></g>
+<!-- Bathroom -->
+<g fill="#fff"><ellipse cx="389" cy="396" rx="19" ry="28"/><rect x="367" y="359" width="44" height="17" rx="3"/><ellipse cx="389" cy="399" rx="12" ry="17"/><rect x="453" y="484" width="39" height="53" rx="14"/><ellipse cx="476" cy="510" rx="11" ry="19"/><path d="M461 357V382"/><circle cx="461" cy="382" r="11"/><path d="M450 398l-7 12m18 -12v15m10 -15 7 12"/></g>
+<!-- Lounge -->
+<rect x="27" y="694" width="135" height="174" fill="#eee8db" stroke-dasharray="4 3"/><g fill="#b2c9b9"><rect x="9" y="701" width="64" height="183" rx="10"/><rect x="24" y="713" width="49" height="73" rx="7"/><rect x="24" y="786" width="49" height="73" rx="7"/><rect x="16" y="831" width="94" height="48" rx="7"/></g>
+<path d="M25 728l23 -8 9 26 -23 8zM25 850l25 -10 9 25 -25 10z" fill="#f8f3dc"/><rect x="103" y="730" width="41" height="72" rx="5" fill="#d5a777"/><rect x="219" y="702" width="24" height="94" fill="#ca986b"/><path d="M227 712V786" stroke-width="7"/><use href="#plant" transform="translate(34 663) scale(.53)"/>
+<!-- Bed, pillows, wardrobe, writing desk -->
+<g fill="#d0a578"><rect x="348" y="557" width="144" height="50"/><path d="M420 557V607M355 563L414 601M414 563L355 601M427 563L485 601M485 563L427 601"/><rect x="258" y="824" width="41" height="68"/><rect x="299" y="838" width="30" height="37" rx="7"/><rect x="456" y="841" width="36" height="36"/><circle cx="474" cy="859" r="10" fill="#fff5d0"/></g>
+<rect x="302" y="691" width="190" height="140" rx="6" fill="#fff9ea"/><rect x="308" y="694" width="127" height="134" rx="6" fill="#ddb395"/><path d="M421 697V825M312 709l17 -13M311 810l20 17"/><rect x="445" y="700" width="37" height="56" rx="8" fill="#fff"/><rect x="445" y="766" width="37" height="56" rx="8" fill="#fff"/>
+<!-- Wall centre lines, openings and swing clearances -->
+<path d="M0 900V350H258M338 350H500V900H246M156 900H0M250 350V425M250 900V550H260M340 550H500M350 350V467M350 542V550" fill="none" stroke="#283e3b" stroke-width="12"/>
+<use href="#window" x="86" y="350"/><use href="#window" transform="translate(361 350) scale(.55 1)"/><use href="#window" x="34" y="900"/><use href="#window" x="332" y="900"/>
+<use href="#door" transform="translate(338 350) scale(-1 -1)"/><use href="#door" transform="translate(350 542) rotate(-90) scale(.9375)"/><use href="#door" x="260" y="550"/><use href="#door" transform="translate(246 900) scale(-1.125)"/>
+</g>
+</defs>
+<use href="#lot"/><use href="#lot" x="500"/><use href="#lot" x="1000"/><use href="#lot" x="1500"/><use href="#lot" x="2000"/>
+<path class="dim" style="stroke-width:5" d="M0 -22V-77M500 -22V-77M1000 -22V-77M1500 -22V-77M2000 -22V-77M2500 -22V-77M0 -50H2500M2520 0H2590M2520 1200H2590M2560 0V1200"/>
+<g font-size="90"><text x="250" y="-81">01</text><text x="750" y="-81">02</text><text x="1250" y="-81">03</text><text x="1750" y="-81">04</text><text x="2250" y="-81">05</text><text transform="translate(2650 600) rotate(-90)">12 m</text></g>
+<rect x="-45" y="1220" width="2720" height="197" fill="#274942"/>
+<path stroke="#c7d3c3" stroke-dasharray="80 49" stroke-width="8" d="M20 1320H475M2040 1320H2400"/>
+<g fill="#fffdf1" font-size="87"><text x="1250" y="1348" data-en="ROAD FRONTAGE · 25 m">SISI JALAN · 25 m</text><text x="2490" y="1348" data-en="N">U</text><path d="M2560 1250L2610 1395 2660 1250 2610 1280Z"/></g>
+</svg>
+<dl>
+<div><dt data-en="Site area">Luas tapak</dt><dd>300 m²</dd></div>
+<div><dt data-en="Per lot">Per kavling</dt><dd>60 m²</dd></div>
+<div><dt data-en="Per home">Per rumah</dt><dd data-en="27.5 m²">27,5 m²</dd></div>
+</dl>
+<p data-en="Each lot has 5 m of frontage. The 3 m forecourt fits a garden and motorcycle parking, not a full car.">Lebar muka tiap kavling 5 m. Halaman depan sedalam 3 m cukup untuk taman dan parkir motor, bukan untuk mobil.</p>
+<aside><b data-en="Before design development">Sebelum merancang lebih lanjut</b>
+<p data-en="Survey the boundaries, levels and road access. Check local setbacks, site coverage and building approval (PBG). Confirm drainage, wastewater treatment, water supply and power for all five homes.">Ukur batas lahan, elevasi, dan akses jalan. Periksa ketentuan sempadan, koefisien dasar bangunan, dan Persetujuan Bangunan Gedung (PBG). Pastikan drainase, pengolahan air limbah, air bersih, dan listrik memadai untuk kelima rumah.</p></aside>
+</section>
+<section>
+<h2><b>02</b><span data-en="Typical home · 5 × 12 m">Denah tipe · 5 × 12 m</span></h2>
+<svg class="detail" viewBox="-18 -85 600 1305" role="img" aria-labelledby="unit">
+<title id="unit" data-en="From the road: garden and motorcycle parking, living room and one bedroom, kitchen and bathroom beside a passage, then the laundry yard.">Dari jalan: taman dan parkir motor, ruang tamu dan satu kamar tidur, dapur dan kamar mandi di sisi selasar, lalu halaman cuci.</title>
+<use href="#lot"/>
+<path class="dim" d="M0 -12V-58M500 -12V-58M0 -35H500M-9 -44L9 -26M491 -44L509 -26M513 0H552M513 350H552M513 900H552M513 1200H552M534 0V1200M525 -9l18 18M525 341l18 18M525 891l18 18M525 1191l18 18"/>
+<text x="250" y="-47">5 m</text><text transform="translate(566 175) rotate(-90)" data-en="3.5 m">3,5 m</text><text transform="translate(566 625) rotate(-90)" data-en="5.5 m">5,5 m</text><text transform="translate(566 1050) rotate(-90)">3 m</text>
+<g class="labels">
+<text x="244" y="158" data-en="Private yard">Halaman pribadi</text><text x="244" y="190" data-en="Wash &amp; dry">Cuci &amp; jemur</text>
+<text x="153" y="462" data-en="Kitchen">Dapur</text><text x="153" y="492" data-en="2.5 × 2 m">2,5 × 2 m</text>
+<text transform="translate(308 451) rotate(-90)" data-en="Passage">Selasar</text>
+<text x="426" y="453" data-en="Bath">K. mandi</text><text x="426" y="480" font-size="21" data-en="1.5 × 2 m">1,5 × 2 m</text>
+<text x="138" y="644" data-en="Living room">Ruang tamu</text><text x="138" y="675" data-en="2.5 × 3.5 m">2,5 × 3,5 m</text>
+<text x="385" y="644" data-en="Bedroom">Kamar tidur</text><text x="385" y="675" data-en="2.5 × 3.5 m">2,5 × 3,5 m</text>
+<text x="187" y="1054" data-en="Motorcycle">Parkir</text><text x="187" y="1084" data-en="parking">motor</text><text x="389" y="1054" data-en="Front">Taman</text><text x="389" y="1084" data-en="garden">depan</text>
+</g>
+</svg>
+<p data-en="The enclosed footprint is 5 × 5.5 m. Room dimensions are nominal, before deducting wall thickness.">Bangunan tertutup berukuran 5 × 5,5 m. Ukuran ruang masih nominal, belum dikurangi tebal dinding.</p>
+</section>
+</main>
+<footer><span>Ark / Kencong</span><span>28 · 12 · 2026</span></footer>
+<script>
+if (new URLSearchParams(location.search).get('lang') === 'en') {
+  document.documentElement.lang = 'en';
+  document.title = 'Kencong · Five compact homes';
+  for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en;
+  for (const link of document.querySelectorAll('nav a[data-en]')) {
+    const url = new URL(link.href);
+    url.searchParams.set('lang', 'en');
+    link.href = url.href;
+  }
+  const language = document.getElementById('language');
+  language.href = '?lang=id';
+  language.lang = 'id';
+  language.textContent = 'Indonesia';
+}
+</script>
+</body>
+</html>

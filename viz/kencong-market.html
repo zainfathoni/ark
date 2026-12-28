@@ -168,6 +168,31 @@
         width: 100%;
         font-size: 14px;
       }
+      .table-wrap {
+        overflow: auto;
+        max-inline-size: 100%;
+      }
+      .table-wrap table {
+        min-inline-size: 340px;
+      }
+      thead th {
+        position: sticky;
+        inset-block-start: 0;
+        background: white;
+      }
+      :focus-visible {
+        outline: 3px solid #08685d;
+        outline-offset: 3px;
+      }
+      #compactControls {
+        margin-top: 16px;
+      }
+      #compactControls input,
+      #compactControls select {
+        font-size: 1rem;
+        min-height: 48px;
+        width: 100%;
+      }
       td,
       th {
         padding: 9px 3px;
@@ -257,6 +282,59 @@
         <label for="homeRate" id="homeLabel"></label>
         <select id="homeRate"></select>
         <small id="homeSource"></small>
+        <fieldset class="costs" id="compactControls">
+          <legend id="compactLegend"></legend>
+          <div>
+            <label for="compactArea" id="areaLabel"></label
+            ><select id="compactArea">
+              <option value="24">24 m²</option>
+              <option value="27.5" selected>27.5 m²</option>
+              <option value="30">30 m²</option>
+            </select>
+          </div>
+          <div>
+            <label for="compactRent" id="rentLabel"></label
+            ><input
+              id="compactRent"
+              type="number"
+              min="0"
+              step="any"
+              value="650"
+              inputmode="decimal"
+              required
+            />
+          </div>
+          <div>
+            <label for="compactPremium" id="premiumLabel"></label
+            ><input
+              id="compactPremium"
+              type="number"
+              min="0"
+              max="30"
+              step="any"
+              value="0"
+              inputmode="decimal"
+              required
+            />
+          </div>
+          <div>
+            <label for="compactSite" id="siteLabel"></label
+            ><input
+              id="compactSite"
+              type="number"
+              min="0"
+              step="any"
+              value="20"
+              inputmode="decimal"
+              required
+            />
+          </div>
+          <div>
+            <label for="compactCap" id="capLabel"></label
+            ><select id="compactCap"></select>
+          </div>
+        </fieldset>
+        <p id="compactHelp" class="sub"></p>
         <label class="check"
           ><input type="checkbox" id="roof" />
           <span id="rooflabel"></span></label
@@ -271,24 +349,54 @@
         <aside id="change" aria-live="polite"></aside>
         <details>
           <summary id="numbers"></summary>
-          <table>
-            <thead id="th"></thead>
-            <tbody id="ledger"></tbody>
-          </table>
+          <div
+            class="table-wrap"
+            tabindex="0"
+            role="region"
+            aria-labelledby="numbers"
+          >
+            <table>
+              <thead id="th"></thead>
+              <tbody id="ledger"></tbody>
+            </table>
+          </div>
         </details>
+      </section>
+      <section>
+        <h2 id="compactCompare"></h2>
+        <p class="sub" id="compactCompareNote"></p>
+        <div
+          class="table-wrap"
+          tabindex="0"
+          role="region"
+          aria-labelledby="compactCompare"
+        >
+          <table>
+            <thead id="compactHeaders"></thead>
+            <tbody id="compactComparison"></tbody>
+          </table>
+        </div>
       </section>
       <section>
         <h2 id="target"></h2>
         <p class="sub" id="legend"></p>
-        <table>
-          <thead id="headers"></thead>
-          <tbody id="targets"></tbody>
-        </table>
+        <div
+          class="table-wrap"
+          tabindex="0"
+          role="region"
+          aria-labelledby="target"
+        >
+          <table>
+            <thead id="headers"></thead>
+            <tbody id="targets"></tbody>
+          </table>
+        </div>
         <p id="note" class="sub"></p>
       </section>
       <section id="facts"></section>
       <section id="methods"></section>
-      <a href="https://ark.zainf.dev/viz/kencong.html" id="ark"></a>
+      <p><a href="kencong-plan.html" id="plan"></a></p>
+      <a href="kencong.html?plan=compact" id="ark"></a>
     </main>
     <script>
       const $ = (x) => document.getElementById(x);
@@ -304,7 +412,8 @@
         link = (url, label) => `<a href="${url}">${label}</a>`,
         row = (a) =>
           `<tr>${a.map((v, i) => (i ? `<td>${v}</td>` : `<th scope="row">${v}</th>`)).join("")}</tr>`,
-        head = (a) => `<tr>${a.map((v) => `<th>${v}</th>`).join("")}</tr>`;
+        head = (a) =>
+          `<tr>${a.map((v) => `<th scope="col">${v}</th>`).join("")}</tr>`;
       function words() {
         document.documentElement.lang = en ? "en" : "id";
         $("lang").textContent = t("English", "Indonesia");
@@ -313,8 +422,8 @@
           "How much demand would cover the cost?",
         );
         $("intro").textContent = t(
-          "Tunda pembangunan kos. Dengan biaya awal, sewa Rp500 rb dan semua kamar terisi, imbal hasil 6 kamar 5,03% dan 8 kamar 5,74%, di bawah ORI 6,21%. Tarif kos dan rumah keluarga setempat belum terkonfirmasi.",
-          "Keep kos construction on hold. At default costs, Rp500k rent and full occupancy, six rooms yield 5.03% and eight yield 5.74%. Both fall short of ORI at 6.21%. Local room and family home rents remain unconfirmed.",
+          "Bandingkan 3–5 rumah kompak di lima kavling 5 × 12 m dengan kos, rumah 36 m² dan olahraga. Acuan hunian 85%, bukan bukti permintaan. Tarif dan biaya setempat belum terkonfirmasi; pembangunan kos tetap ditunda.",
+          "Compare 3–5 compact homes on five 5 × 12 m lots with kos, 36 m² homes and sports. Reference occupancy is 85%, not evidence of demand. Local rents and costs remain unconfirmed; kos construction stays on hold.",
         );
         $("assume").textContent = t("Uji permintaan", "Test demand");
         $("choices").innerHTML = t(
@@ -364,8 +473,54 @@
             "RIM Jember",
           ) +
           t(": standar Rp3,5–4,5 jt.", ": standard Rp3.5–4.5m.");
-        $("ark").href =
-          "https://ark.zainf.dev/viz/kencong.html?lang=" + (en ? "en" : "id");
+        $("compactLegend").textContent = t(
+          "Rumah kompak · kontrol bersama untuk 3/4/5 rumah",
+          "Compact homes · shared controls for 3/4/5 homes",
+        );
+        $("areaLabel").textContent = t("Luas per rumah", "Area per home");
+        $("rentLabel").textContent = t(
+          "Sewa · ribu Rp/rumah/bulan",
+          "Rent · Rp thousands/home/month",
+        );
+        $("premiumLabel").textContent = t(
+          "Premi bangun · 0–30%",
+          "Build premium · 0–30%",
+        );
+        $("siteLabel").textContent = t(
+          "Tambahan lokasi · juta Rp",
+          "Site extras · Rp millions",
+        );
+        $("capLabel").textContent = t(
+          "Batas saat permintaan tetap",
+          "Same-demand cap",
+        );
+        const cap = $("compactCap").value || "3";
+        $("compactCap").innerHTML = [3, 4]
+          .map(
+            (n) => `<option value="${n}">${n} ${t("rumah", "homes")}</option>`,
+          )
+          .join("");
+        $("compactCap").value = cap;
+        $("compactHelp").textContent = t(
+          "Satu rumah satu kavling 60 m²; luas 24/27,5/30 m². Biaya bangun memakai pilihan per m² di atas + premi, lalu 10% kontingensi; tambahan lokasi sekali saja. Sewa dikurangi cadangan 8% + PPh 10%. Biaya tetap dan staf tiap baris dapat diubah sendiri.",
+          "One home per 60 m² lot; choose 24/27.5/30 m². Build cost uses the per-m² selector above plus premium, then 10% contingency; site extras apply once. Rent deducts 8% reserve + 10% tax. Each row has independent fixed-cost and staffing controls.",
+        );
+        $("compactCompare").textContent = t(
+          "Rumah kompak · permintaan tetap vs naik",
+          "Compact homes · same vs growing demand",
+        );
+        $("compactHeaders").innerHTML = head(
+          t(
+            ["Rumah", "Modal · jt", "Laba tetap*", "Laba naik*"],
+            ["Homes", "Capital · m", "Same profit*", "Growing profit*"],
+          ),
+        );
+        $("ark").href = "kencong.html?plan=compact&lang=" + (en ? "en" : "id");
+        $("plan").href = "kencong-plan.html?lang=" + (en ? "en" : "id");
+        $("plan").textContent = t(
+          "Lihat rencana lima kavling ↗",
+          "View the five-lot plan ↗",
+        );
         $("rooflabel").textContent = t(
           "Biliar: tambah Rp100 jt untuk atap/dinding",
           "Billiards: add Rp100m for roof/walls",
@@ -445,7 +600,17 @@
             "Allowance %",
           ],
         );
-        function add(name, k, price, v, split, qty, rooms = 0, tables = 0) {
+        function add(
+          name,
+          k,
+          price,
+          v,
+          split,
+          qty,
+          rooms = 0,
+          tables = 0,
+          compact = false,
+        ) {
           const i = data.length;
           if (!$("bars").children[i]) {
             const fields = [...split, 3278, 0]
@@ -460,9 +625,9 @@
             );
           }
           const card = $("bars").children[i];
+          card.querySelector("legend").textContent =
+            name + t(" · ribu Rp/bulan", " · Rp thousands/month");
           if (translate) {
-            card.querySelector("legend").textContent =
-              name + t(" · ribu Rp/bulan", " · Rp thousands/month");
             card
               .querySelectorAll("label")
               .forEach((label, j) => (label.textContent = labels[j]));
@@ -489,6 +654,8 @@
             cost,
             profit,
             rooms,
+            fixed,
+            compact,
             be: fixed / (price - v),
             goal: (fixed + (k * 0.0621) / 12) / (price - v),
           });
@@ -540,7 +707,7 @@
           );
         for (const n of [2, 3])
           add(
-            n + t(" rumah keluarga", " family homes"),
+            n + t(" rumah keluarga · 36 m²", " family homes · 36 m²"),
             n * 36 * Number($("homeRate").value) * 1.1 + 20,
             0.75,
             0.75 * (0.08 + 0.1),
@@ -548,6 +715,44 @@
             (scale ? n : 2) * q,
             n,
           );
+        const compactArea = +$("compactArea").value,
+          compactRent = +$("compactRent").value / 1000,
+          compactCap = +$("compactCap").value,
+          compactRate =
+            +$("homeRate").value * (1 + +$("compactPremium").value / 100);
+        for (const n of [3, 4, 5])
+          add(
+            n +
+              t(" rumah kompak · ", " compact homes · ") +
+              fmt(compactArea) +
+              " m²",
+            n * compactArea * compactRate * 1.1 + +$("compactSite").value,
+            compactRent,
+            compactRent * 0.18,
+            [50, 50, 50 * n - 50, 0],
+            (scale ? n : Math.min(n, compactCap)) * q,
+            n,
+            0,
+            true,
+          );
+        $("compactCompareNote").textContent = t(
+          `*Laba juta Rp/bulan, biaya dan staf sesuai tiap baris. Tetap: min(jumlah rumah, ${compactCap}) × ${fmt(q * 100)}% hunian; naik: jumlah rumah × ${fmt(q * 100)}%. Bukan jaminan penyewa tambahan. Grafik memakai ${scale ? "permintaan naik" : "permintaan tetap"}.`,
+          `*Profit in Rp millions/month, using each row’s costs and staffing. Same: min(home count, ${compactCap}) × ${fmt(q * 100)}% occupancy; growing: home count × ${fmt(q * 100)}%. Extra tenants are not guaranteed. Chart uses ${scale ? "growing demand" : "same demand"}.`,
+        );
+        $("compactComparison").innerHTML = data
+          .filter((d) => d.compact)
+          .map((d) =>
+            row([
+              d.rooms + " × " + fmt(compactArea) + " m²",
+              fmt(d.k),
+              m(
+                Math.min(d.rooms, compactCap) * q * compactRent * 0.82 -
+                  d.fixed,
+              ),
+              m(d.rooms * q * compactRent * 0.82 - d.fixed),
+            ]),
+          )
+          .join("");
         const min = Math.min(0, ...data.map((d) => d.profit)),
           max = Math.max(0, ...data.map((d) => d.profit)),
           range = max - min || 1,
@@ -568,7 +773,7 @@
           $("bars").children[i].firstElementChild.innerHTML =
             `<div class="line"><b>${d.name}</b><strong class="num ${d.profit < 0 ? "loss" : ""}">${money(d.profit)}</strong></div>
           <div class="bar" aria-hidden="true" style="--origin:${z}%"><i class="${d.profit < 0 ? "loss" : ""}" style="left:${Math.min(z, z + width)}%;width:${Math.abs(width)}%"></i></div>
-          <small>${t("Modal", "Capital")} ${fmt(d.k)} · ROI ${fmt((1200 * d.profit) / d.k, 1)}% · ${d.profit > 0 ? fmt(d.k / 12 / d.profit, 1) + t(" th", " yr") : t("Tidak kembali", "No payback")}<br>${usage}</small>`;
+          <small>${t("Modal", "Capital")} ${fmt(d.k)} · ROI ${fmt((1200 * d.profit) / d.k, d.compact ? 2 : 1)}% · ${d.profit > 0 ? fmt(d.k / 12 / d.profit, 1) + t(" th", " yr") : t("Tidak kembali", "No payback")}<br>${usage}</small>`;
         });
         $("ledger").innerHTML = data
           .map((d) => row([d.name, m(d.sales), m(d.cost), m(d.profit)]))
@@ -642,13 +847,16 @@
         $("methods").innerHTML =
           `<h2>${t("Asumsi, bukan ramalan", "Assumptions, not forecasts")}</h2>
         <p>${t("Permintaan rendah / acuan / tinggi. Tarif dan biaya dalam ribu Rp. Biaya tetap awal per bulan.", "Low / reference / high demand. Prices and costs in Rp thousands. Default monthly fixed costs.")}</p>
-        <table>${head(t(["Usaha", "Pemakaian", "Tarif − biaya", "Tetap"], ["Business", "Usage", "Price − cost", "Fixed"]))}
+        <div class="table-wrap" tabindex="0" role="region" aria-label="${t("Biaya awal", "Default costs")}"><table><thead>${head(t(["Usaha", "Pemakaian", "Tarif − biaya", "Tetap"], ["Business", "Usage", "Price − cost", "Fixed"]))}</thead><tbody>
         ${row(["Kos", "65/85/95%", "500 − 8%", 1000])}
-        ${row([t("Rumah", "Homes"), "65/85/95%", "750 − 18%", 200])}
+        ${row([t("Rumah 36 m²", "36 m² homes"), "65/85/95%", "750 − 18%", 200])}
+        ${row([t("Kompak 3/4/5", "Compact 3/4/5"), "65/85/95%", "650 − 18%", "200/250/300"])}
         ${row(["Padel 390", t("0,5/1/2", "0.5/1/2"), "150 − 5", 5000])}
         ${row(["Padel 60*", "1/2/3", "50 − 5", 1000])}
         ${row([t("Serbaguna", "Shared"), "1/2/4", "50 − 5", 2000])}
-        ${row([t("Biliar", "Billiards"), "2/3/4", "20 − 3", 4000])}</table>
+        ${row([t("Biliar", "Billiards"), "2/3/4", "20 − 3", 4000])}</tbody></table></div>
+        <p>${t("Kompak: 3, 4 atau 5 rumah satu kamar di lima kavling 5 × 12 m (300 m²). Modal = jumlah rumah × luas pilihan × biaya/m² × (1 + premi/100) × 1,1 + tambahan lokasi. Awal luas 27,5 m², sewa Rp650 rb, premi 0%, tambahan lokasi Rp20 jt. Rincian tetap awal (ribu Rp): utilitas 50, kebersihan 50, admin/lainnya 50 × jumlah rumah − 50, staf 0; total 50 + 50 × jumlah rumah. Gaji tidak masuk jika staf 0; pengelolaan sendiri tanpa upah. Cadangan perbaikan 8% dan PPh 10% dipotong dari sewa bruto, bukan laba.", "Compact: 3, 4 or 5 one-bedroom homes on five 5 × 12 m lots (300 m²). Capital = home count × selected area × cost/m² × (1 + premium/100) × 1.1 + site extras. Defaults: 27.5 m², Rp650k rent, 0% premium, Rp20m extras. Default fixed split (Rp thousands): utilities 50, cleaning 50, admin/other 50 × home count − 50, headcount 0; total 50 + 50 × home count. Pay is excluded when headcount is zero; owner management is unpaid. The 8% repair reserve and 10% tax are deducted from gross rent, not profit.")}</p>
+        <p class="sub">${t("Permintaan kompak tetap dibatasi 3 atau 4 rumah × hunian, tidak melebihi jumlah rumah yang dibangun. Permintaan naik mempertahankan persentase hunian per rumah, sehingga butuh penyewa tambahan. Lima rumah tidak menyisakan kavling akses samping; 3/4 rumah menyisakan 120/60 m². Rp2 jt/m² hanya uji, bukan RAB. Cek sempadan, ventilasi, drainase, septic tank, meter dan izin; luas bukan jaminan kelayakan denah.", "Same compact demand is capped at 3 or 4 homes × occupancy, never exceeding built capacity. Growing demand maintains occupancy per home, requiring extra tenants. Five homes leave no spare side-access lot; 3/4 homes leave 120/60 m². Rp2m/m² is a test, not a quote. Verify setbacks, ventilation, drainage, septic access, meters and permits; area alone does not establish layout feasibility.")}</p>
         <p>${t("Keluarga bisa pindah sepanjang tahun karena pekerjaan, pernikahan, atau sekolah. Sewa Rp750 rb per rumah per bulan belum terkonfirmasi di Kencong. Modal tiap rumah 36 m² × biaya per m² × 1,1, ditambah Rp20 jt sekali per lokasi. Dari sewa bruto, sisihkan 8% untuk perbaikan dan 10% untuk PPh final.", "Families can move year-round for work, marriage or school. Rent of Rp750k per home per month is unconfirmed in Kencong. Each home costs 36 m² × the selected rate × 1.1, plus Rp20m once per site. Deduct 8% of gross rent for repairs and 10% for final income tax.")} ${link("https://www.pajak.go.id/id/peraturan/09lJ2gzlqL-34-tahun-2017", "PP 34/2017")}</p>
         <p class="sub">${t("Kos per kamar/bulan. Olahraga per jam, 26 hari/bulan. Jumlah tetap memakai 6 kamar, 2 rumah atau 4 meja sebagai acuan. Biaya biliar Rp20 jt + Rp13,96 jt/meja + atap. Cek jam sibuk, izin, akses, biaya staf dan perawatan. Tanpa sewa tanah, bunga, pajak lain atau nilai jual.", "Kos per room/month. Sports per hour, 26 days/month. Fixed demand uses six rooms, two homes or four tables as the baseline. Billiards costs Rp20m + Rp13.96m/table + roof. Check peak times, permits, access, staffing and upkeep. Excludes land rent, financing, other taxes and resale.")}</p>`;
       }
@@ -660,18 +868,25 @@
           render();
         }
       };
-      for (const id of ["mode", "roof", "homeRate"])
+      for (const id of [
+        "mode",
+        "roof",
+        "homeRate",
+        "compactArea",
+        "compactCap",
+      ])
         $(id).onchange = () => render();
-      $("bars").oninput = ({ target }) => {
-        if (target.validity.valid) render();
-        else target.reportValidity();
-      };
-      $("bars").addEventListener("focusout", ({ target }) => {
-        if (target.matches("input:invalid")) {
-          target.value = target.defaultValue;
-          render();
-        }
-      });
+      for (const id of ["bars", "compactControls"]) {
+        $(id).oninput = ({ target }) => {
+          if (target.validity.valid) render();
+        };
+        $(id).addEventListener("focusout", ({ target }) => {
+          if (target.matches("input:invalid")) {
+            target.value = target.defaultValue;
+            render();
+          }
+        });
+      }
       $("lang").onclick = () => {
         en = !en;
         words();
