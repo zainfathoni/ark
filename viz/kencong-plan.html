@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="viz-author" content="Amp ⚡">
 <meta name="viz-date" content="2026-12-28">
-<title>Kencong · Lima rumah kompak</title>
+<title>Kencong · Empat atau lima rumah kompak</title>
 <style>
 :root{--ink:#193d37;--accent:#9a4223;--rule:#b4bfb3;--paper:#faf9f3}
 body{margin:auto;max-inline-size:82rem;padding:0 4% 2rem;color:var(--ink);background:var(--paper);font:1rem/1.5 system-ui,sans-serif}
@@ -28,6 +28,22 @@ dl div,aside{border-block-start:1px solid var(--rule);padding-block-start:.75rem
 dt{font-size:.9rem}dd{margin:0;font:normal clamp(1.35rem,1rem + 1.3vw,2.2rem) Georgia,serif}
 aside{margin-block-start:1.3rem}aside p{margin-block-start:.45rem}
 footer{border-block:1px solid var(--rule);margin-block-start:2rem}
+#costs,section h2:not(:first-child){margin-block-start:1.5rem}
+#costs p{margin-block:.7rem;max-inline-size:85ch}
+.scroll{overflow:auto;margin-block:1rem;container-type:inline-size}
+table{border-spacing:0;width:100%;text-align:end;font-variant-numeric:tabular-nums}
+th,td{padding:.6rem .45rem;border-block-end:1px solid var(--rule)}
+th:first-child{position:sticky;left:0;text-align:start;background:var(--paper)}
+td{white-space:nowrap}tbody tr:last-child td{background:#e5eddb}
+@container (width < 34rem){
+  table,thead,tbody{display:block}
+  tr{display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(.75rem,3.9cqi,1rem)}
+  th,td{text-align:center;padding:.35rem .1rem}
+  th:first-child{grid-column:1/-1;text-align:center;color:var(--accent);border:0;padding-top:.7rem}
+}
+label{display:inline-grid;margin:.4rem .8rem .4rem 0;gap:.25rem}
+select{font:inherit;color:inherit;padding:.55rem;background:white;border:1px solid var(--rule)}
+#result{border-inline-start:4px solid var(--accent);padding-inline-start:1rem;font-weight:600}
 @media(max-width:66rem){main{grid-template-columns:100%;gap:2rem}aside{grid-column:1}}
 @media(max-width:36rem){nav{gap:.8rem}dl{margin:1rem 0}dt{font-size:.8rem}header{padding-block:1.2rem}}
 </style>
@@ -36,14 +52,15 @@ footer{border-block:1px solid var(--rule);margin-block-start:2rem}
 <nav><a href="kencong.html?plan=compact&amp;build=2" data-en="← Simulator">← Simulasi</a><a href="kencong-market.html" data-en="Market study">Kajian pasar</a><a href="?lang=en" lang="en" id="language">English</a></nav>
 <header>
 <small data-en="Kencong / Concept only · Not for construction">Kencong / Konsep awal · Bukan gambar kerja</small>
-<h1 data-en="Five homes facing north">Lima rumah menghadap utara</h1>
+<h1 data-en="Four now or five at once?">Empat dulu atau langsung lima?</h1>
 <p data-en="Each home opens onto the road. A central passage leads from the living room to a private laundry yard.">Setiap rumah punya akses langsung ke jalan. Selasar tengah menghubungkan ruang tamu dengan halaman cuci pribadi.</p>
+<a href="#costs" data-en="Compare costs and rent ↓">Bandingkan biaya dan sewa ↓</a>
 </header>
 <main>
 <section>
-<h2><b>01</b><span data-en="Site plan · 25 × 12 m">Rencana tapak · 25 × 12 m</span></h2>
+<h2><b>01</b><span data-en="Four homes · 25 × 12 m">Empat rumah · 25 × 12 m</span></h2>
 <svg viewBox="-50 -168 2730 1590" role="img" aria-labelledby="site">
-<title id="site" data-en="Five adjacent 5 by 12 metre lots. The north road runs across the bottom.">Lima kavling berdampingan berukuran 5 × 12 meter. Jalan di sisi utara berada di bawah.</title>
+<title id="site" data-en="Four homes face the north road below. The right lot is open for a future home.">Empat rumah menghadap jalan di sisi utara, di bawah gambar. Kavling kanan kosong untuk rumah kelima.</title>
 <defs>
 <!-- One metre = 100 drawing units. The site and detail share the same geometry. -->
 <pattern id="boards" width="130" height="36" patternUnits="userSpaceOnUse"><rect width="130" height="36" fill="#f5e2c6"/><path d="M0 0H130M0 18H130M30 0V18M95 18V36" stroke="#dbbe9c" fill="none"/></pattern>
@@ -85,12 +102,24 @@ footer{border-block:1px solid var(--rule);margin-block-start:2rem}
 <use href="#door" transform="translate(338 350) scale(-1 -1)"/><use href="#door" transform="translate(350 542) rotate(-90) scale(.9375)"/><use href="#door" x="260" y="550"/><use href="#door" transform="translate(246 900) scale(-1.125)"/>
 </g>
 </defs>
-<use href="#lot"/><use href="#lot" x="500"/><use href="#lot" x="1000"/><use href="#lot" x="1500"/><use href="#lot" x="2000"/>
+<g id="base">
+<use href="#lot"/><use href="#lot" x="500"/><use href="#lot" x="1000"/><use href="#lot" x="1500"/>
 <path class="dim" style="stroke-width:5" d="M0 -22V-77M500 -22V-77M1000 -22V-77M1500 -22V-77M2000 -22V-77M2500 -22V-77M0 -50H2500M2520 0H2590M2520 1200H2590M2560 0V1200"/>
 <g font-size="90"><text x="250" y="-81">01</text><text x="750" y="-81">02</text><text x="1250" y="-81">03</text><text x="1750" y="-81">04</text><text x="2250" y="-81">05</text><text transform="translate(2650 600) rotate(-90)">12 m</text></g>
 <rect x="-45" y="1220" width="2720" height="197" fill="#274942"/>
 <path stroke="#c7d3c3" stroke-dasharray="80 49" stroke-width="8" d="M20 1320H475M2040 1320H2400"/>
 <g fill="#fffdf1" font-size="87"><text x="1250" y="1348" data-en="ROAD FRONTAGE · 25 m">SISI JALAN · 25 m</text><text x="2490" y="1348" data-en="N">U</text><path d="M2560 1250L2610 1395 2660 1250 2610 1280Z"/></g>
+</g>
+<rect x="2000" width="500" height="1200" fill="url(#grass)" stroke="currentColor" stroke-width="6"/>
+<rect x="2010" y="350" width="480" height="550" fill="#fff4de" stroke="#9a4223" stroke-width="12" stroke-dasharray="32 18"/>
+<g font-size="83" fill="#853919"><text x="2250" y="593" data-en="Later">Tahap 2</text><text x="2250" y="705" data-en="27.5 m²">27,5 m²</text></g>
+<path d="M2250 1180V967m-64 67 64-67 64 67" stroke="currentColor" stroke-width="16" fill="none"/>
+</svg>
+<p data-en="Four homes cover 110 m². Keep lot 05 (5 × 12 m) clear for direct access from the road. The dashed outline marks a future home. Keep permanent drains and septic access outside that footprint.">Empat rumah menutup 110 m². Kosongkan kavling 05 (5 × 12 m) agar pekerja bisa masuk dari jalan. Garis putus-putus menandai calon rumah kelima. Letakkan saluran permanen dan akses septic tank di luar tapaknya.</p>
+<h2><b>02</b><span data-en="Five homes · same site">Lima rumah · lahan yang sama</span></h2>
+<svg viewBox="-50 -168 2730 1590" role="img" aria-labelledby="five">
+<title id="five" data-en="Five homes occupy all five lots. Each has its own road entrance.">Lima rumah di lima kavling, masing-masing dengan pintu masuk dari jalan.</title>
+<use href="#base"/><use href="#lot" x="2000"/>
 </svg>
 <dl>
 <div><dt data-en="Site area">Luas tapak</dt><dd>300 m²</dd></div>
@@ -102,7 +131,7 @@ footer{border-block:1px solid var(--rule);margin-block-start:2rem}
 <p data-en="Survey the boundaries, levels and road access. Check local setbacks, site coverage and building approval (PBG). Confirm drainage, wastewater treatment, water supply and power for all five homes.">Ukur batas lahan, elevasi, dan akses jalan. Periksa ketentuan sempadan, koefisien dasar bangunan, dan Persetujuan Bangunan Gedung (PBG). Pastikan drainase, pengolahan air limbah, air bersih, dan listrik memadai untuk kelima rumah.</p></aside>
 </section>
 <section>
-<h2><b>02</b><span data-en="Typical home · 5 × 12 m">Denah tipe · 5 × 12 m</span></h2>
+<h2><b>03</b><span data-en="Typical lot · 5 × 12 m">Denah tipe · 5 × 12 m</span></h2>
 <svg class="detail" viewBox="-18 -85 600 1305" role="img" aria-labelledby="unit">
 <title id="unit" data-en="From the road: garden and motorcycle parking, living room and one bedroom, kitchen and bathroom beside a passage, then the laundry yard.">Dari jalan: taman dan parkir motor, ruang tamu dan satu kamar tidur, dapur dan kamar mandi di sisi selasar, lalu halaman cuci.</title>
 <use href="#lot"/>
@@ -121,11 +150,24 @@ footer{border-block:1px solid var(--rule);margin-block-start:2rem}
 <p data-en="The enclosed footprint is 5 × 5.5 m. Room dimensions are nominal, before deducting wall thickness.">Bangunan tertutup berukuran 5 × 5,5 m. Ukuran ruang masih nominal, belum dikurangi tebal dinding.</p>
 </section>
 </main>
+<section id="costs">
+<h2 id="comparison"><b>04</b><span data-en="When should you build the fifth home?">Kapan membangun rumah kelima?</span></h2>
+<p data-en="Four homes leave Rp60.5 million unspent. Compare the first 12 rental months with a fifth home available from month 13. The later budget includes any price increase and the cost of bringing the crew back.">Empat rumah menyisakan modal Rp60,5 juta. Bandingkan 12 bulan sewa pertama dengan rumah kelima yang siap disewa mulai bulan ke-13. Anggaran tahap kedua mencakup kenaikan harga dan biaya mendatangkan kembali pekerja.</p>
+<label><span data-en="Demand for home 05">Permintaan rumah 05</span><select id="demand"><option value="85" data-en="85% from month 1">85% sejak bulan 1</option><option value="13" data-en="85% from month 13">85% mulai bulan 13</option><option value="0" data-en="No extra tenants">Tanpa penyewa baru</option></select></label>
+<label><span data-en="Extra phase 2 cost (test)">Biaya tambahan tahap 2 (uji)</span><select id="extra"><option value="0">Rp0</option><option value="5" selected>Rp5.000.000</option><option value="10">Rp10.000.000</option></select></label>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="comparison">
+<table><thead><tr><th scope="col" data-en="Rupiah">Rupiah</th><th scope="col" data-en="Only 4">Hanya 4</th><th scope="col" data-en="4 then 1">4 lalu 1</th><th scope="col" data-en="5 now">5 langsung</th></tr></thead><tbody id="figures"></tbody></table>
+</div>
+<p id="result" role="status"></p>
+<p data-en="Example only. Each 27.5 m² home costs Rp2 million/m² plus 10% contingency. Site work costs Rp20 million once. Rent is Rp650,000/month at 85% occupancy for the first four homes. Deduct 10% tax, 8% repairs and Rp50,000/month for the site plus Rp50,000 per completed home. Management is unpaid.">Contoh saja. Biaya tiap rumah 27,5 m² sebesar Rp2 juta/m² ditambah cadangan 10%. Pekerjaan lahan Rp20 juta sekali saja. Sewa Rp650.000/bulan dengan hunian 85% untuk empat rumah pertama. Potong PPh 10%, cadangan perbaikan 8%, serta Rp50.000/bulan untuk lahan dan Rp50.000 per rumah jadi. Pengelola tidak digaji.</p>
+<p data-en="The two-year comparison subtracts construction from rental profit. It excludes resale value, interest on unused capital, financing and disruption to tenants. Check the local quote, access and tenant commitments before you build.">Perbandingan dua tahun mengurangi laba sewa dengan biaya pembangunan. Nilai jual, bunga atas sisa modal, pembiayaan, dan gangguan pada penyewa tidak dihitung. Cek penawaran lokal, akses, dan komitmen penyewa sebelum membangun.</p>
+</section>
 <footer><span>Ark / Kencong</span><span>28 · 12 · 2026</span></footer>
 <script>
-if (new URLSearchParams(location.search).get('lang') === 'en') {
+const en = new URLSearchParams(location.search).get('lang') === 'en';
+if (en) {
   document.documentElement.lang = 'en';
-  document.title = 'Kencong · Five compact homes';
+  document.title = 'Kencong · Four or five compact homes';
   for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en;
   for (const link of document.querySelectorAll('nav a[data-en]')) {
     const url = new URL(link.href);
@@ -137,6 +179,33 @@ if (new URLSearchParams(location.search).get('lang') === 'en') {
   language.lang = 'id';
   language.textContent = 'Indonesia';
 }
+const demand = document.querySelector('#demand'), extra = document.querySelector('#extra');
+const fmt = new Intl.NumberFormat(en ? 'en-US' : 'id-ID');
+function compare() {
+  const unit = 27.5 * 2000000 * 1.1, first = 4 * unit + 20000000;
+  const later = unit + Number(extra.value) * 1000000;
+  const rent = 650000 * .85 * .82, four = 4 * rent - 250000;
+  const early = four - 50000 + (demand.value === '85' ? rent : 0);
+  const late = four - 50000 + (demand.value === '0' ? 0 : rent);
+  const phased = 12 * (four + late) - first - later, now = 12 * (early + late) - first - unit;
+  const rows = [
+    ['Modal awal','Upfront',first,first,first + unit],
+    ['Tahap 2','Phase 2',0,later,0],
+    ['Total modal','Total cost',first,first + later,first + unit],
+    ['Laba/bulan · 1–12','Profit/mo · 1–12',four,four,early],
+    ['Laba/bulan · 13–24','Profit/mo · 13–24',four,late,late],
+    ['Kas bersih 24 bulan','24-month net cash',24 * four - first,phased,now]
+  ];
+  document.querySelector('#figures').innerHTML = rows.map(([id,english,...values]) =>
+    `<tr><th scope="row">${en ? english : id}</th>${values.map(v => `<td>${fmt.format(Math.round(v))}</td>`).join('')}</tr>`).join('');
+  const gap = Math.round(now - phased), amount = 'Rp' + fmt.format(Math.abs(gap));
+  document.querySelector('#result').textContent = (en
+    ? `After 24 months, ${gap > 0 ? 'building five now' : 'building in stages'} leaves ${amount} more cash than the other five-home plan.`
+    : `Setelah 24 bulan, ${gap > 0 ? 'langsung membangun lima rumah' : 'membangun bertahap'} menyisakan kas ${amount} lebih banyak dibanding opsi lima rumah lainnya.`) +
+    (late < four ? (en ? ' Without extra tenants, stop at four. A fifth costs Rp50,000 more each month.' : ' Tanpa penyewa baru, cukup empat. Rumah kelima menambah biaya Rp50.000 tiap bulan.') : '');
+}
+demand.onchange = extra.onchange = compare;
+compare();
 </script>
 </body>
 </html>
